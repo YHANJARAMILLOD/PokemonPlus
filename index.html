@@ -8,32 +8,47 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
         <meta name="author" content="Yhank y Samu">
-        <meta name="description" content="Catálogo de los 151 Pokémon de la primera generación y minijuego de combates por turnos, con datos de PokeAPI.">
+        <meta name="description" content="Los 151 Pokémon de la primera generación, ordenados por tipo, con la ficha de cada uno. Datos de PokeAPI.">
 
         <title>PokémonPlus: catálogo y combates</title>
         <link rel="stylesheet" href="css/base.css">
+        <link rel="stylesheet" href="css/componentes.css">
         <link rel="stylesheet" href="css/catalogo.css">
     </head>
 
     <body>
         <header class="topbar">
             <a class="logo" href="index.html">PokémonPlus</a>
-            <nav>
-                <a href="index.html">Catálogo</a>
+            <nav aria-label="Principal">
+                <a href="index.html" aria-current="page">Catálogo</a>
                 <a href="pages/equipo.html">Jugar</a>
             </nav>
         </header>
 
-        <main>
-            <!-- Los botones de tipo los crea js/components/typeFilter.js -->
-            <section id="filtros" class="filtros"></section>
-            <!-- Las tarjetas las crea js/components/card.js (nunca escritas aquí) -->
-            <section id="catalogo" class="grid"></section>
-            <!-- Los botones de página los crea js/components/pagination.js -->
-            <nav id="paginacion" class="paginacion"></nav>
+        <main class="catalogo">
+            <section class="portada">
+                <div>
+                    <h1>Los 151 de Kanto</h1>
+                    <p>La primera generación completa, ordenada por tipo. Toca una carta para ver su ficha.</p>
+                </div>
+                <form class="buscador" role="search">
+                    <label for="buscador">Busca por nombre o número</label>
+                    <input id="buscador" type="search" placeholder="Pikachu o 25" autocomplete="off" disabled>
+                </form>
+            </section>
+
+            <!-- Botones de tipo: js/components/typeFilter.js -->
+            <nav id="tipos" class="tipos" aria-label="Ir a un tipo"></nav>
+            <!-- Resultados del buscador -->
+            <div id="resultados" aria-live="polite" hidden></div>
+            <!-- Filas de tarjetas por tipo: js/components/typeRow.js y card.js (nunca escritas aquí) -->
+            <div id="filas"></div>
         </main>
 
-        <footer>© 2026 PokémonPlus · Datos de <a href="https://pokeapi.co">PokeAPI</a></footer>
+        <!-- Ficha del Pokémon: js/components/fichaModal.js -->
+        <dialog id="ficha"></dialog>
+
+        <footer>© 2026 PokémonPlus. Datos e imágenes de <a href="https://pokeapi.co">PokeAPI</a>.</footer>
 
         <script type="module" src="js/pages/catalogo.js"></script>
     </body>

@@ -38,6 +38,18 @@ y abrir la dirección que muestra (normalmente http://localhost:3000).
 Todas las peticiones a PokeAPI usan `fetch()` con `async/await` y están en `js/api/pokeapi.js`.
 El "año de publicación" de cada tarjeta es el de la generación: **Gen I → 1996** (Pokémon Rojo y Verde).
 
+**Tipos:** se usan los tipos actuales que devuelve PokeAPI, así que aparecen 17 filas (incluye Hada y
+Acero, que no existían en 1996: hoy Clefairy es Hada y Magnemite es Eléctrico/Acero).
+
+## Cómo funciona el catálogo
+
+- **Los 151 en orden:** fila paginada con la API (`/pokemon?limit=6&offset=N`, 26 páginas).
+- **Una fila por tipo:** cada una con su propia paginación, a partir de `/type/{tipo}` (17 peticiones en paralelo con `Promise.all`).
+- **Barra de tipos** fija arriba para saltar a cada fila, con cuántos Pokémon tiene cada tipo.
+- **Buscador** por nombre o número (`pika`, `25`, `#025`).
+- **Ficha** en una ventana sobre el catálogo (`<dialog>`): descripción en español, altura, peso, estadísticas base, versión shiny y grito. Deja `?id=25` en la URL para compartirla; ← y → pasan al anterior y al siguiente. También existe como página aparte en `pages/pokemon.html?id=25`.
+- Diseño: cada carta toma el color de su tipo principal y muestra detrás el número de la Pokédex en grande; fuente Archivo (Google Fonts).
+
 ## Estructura del proyecto
 
 ```
@@ -49,8 +61,9 @@ PokemonPlus/
 │   ├── lobby.html             # Modo CPU (3 dificultades) u online
 │   └── batalla.html           # Combate (?modo=cpu&dificultad=... | ?modo=online&sala=...)
 ├── css/
-│   ├── base.css               # Variables, barra superior, grilla (compartido)
-│   ├── catalogo.css           # Tarjetas, filtros, paginación, ficha
+│   ├── base.css               # Fuente, colores, colores por tipo, barra superior (compartido)
+│   ├── componentes.css        # Tarjeta, chips, botones, paginación, barras, filas
+│   ├── catalogo.css           # Portada, buscador, barra de tipos, ficha
 │   └── juego.css              # Equipo, lobby y arena
 ├── js/
 │   ├── api/
@@ -61,6 +74,9 @@ PokemonPlus/
 │   │   ├── pagination.js      # Paginación
 │   │   ├── typeFilter.js      # Botones por tipo
 │   │   ├── statBar.js         # Barra de stat / PS
+│   │   ├── typeRow.js         # Fila del catálogo con su paginación
+│   │   ├── pokemonDetail.js   # Contenido de la ficha (shiny, grito, stats)
+│   │   ├── fichaModal.js      # Ventana de la ficha sobre el catálogo
 │   │   └── teamSlot.js        # Casilla del equipo
 │   ├── pages/                 # Un controlador por página HTML
 │   │   └── catalogo.js  detalle.js  equipo.js  lobby.js  batalla.js
@@ -102,17 +118,17 @@ batalla contra CPU → modo online.
 | 50–60 | Integrar y probar | Capturas, video, README final |
 
 ### Yhank
-- [ ] `js/api/pokeapi.js`: `obtenerPaginaGen1`, `obtenerPorTipo`, `obtenerPokemon`, `obtenerEspecie`
-- [ ] `js/components/card.js`: tarjeta con imagen, nombre, número, tipos y año
-- [ ] `js/components/pagination.js`: « 1 2 3 … 8 » con página activa
-- [ ] `js/pages/catalogo.js`: unir todo en `index.html`
-- [ ] `js/components/typeFilter.js`: botones de los 15 tipos + "Todos"
-- [ ] `js/pages/detalle.js` + `js/components/statBar.js`: ficha en `pages/pokemon.html`
+- [x] `js/api/pokeapi.js`: `obtenerPaginaGen1`, `obtenerPorTipo`, `obtenerPokemon`, `obtenerEspecie`
+- [x] `js/components/card.js`: tarjeta con imagen, nombre, número, tipos y año
+- [x] `js/components/pagination.js`: ‹ 1 2 … 25 26 › con página activa
+- [x] `js/pages/catalogo.js`: filas por tipo, buscador y ficha en `index.html`
+- [x] `js/components/typeFilter.js`: botones de los 17 tipos + "Los 151"
+- [x] `js/pages/detalle.js` + `js/components/statBar.js`: ficha (ventana y `pages/pokemon.html`), shiny y grito
 - [ ] `js/game/tipos.js`, `ataques.js`, `danio.js`: completar tablas y fórmula
 - [ ] `js/game/motor.js`: `prepararPokemon`, `crearBatalla`, `resolverTurno`, `hayGanador`
 - [ ] `js/game/ia.js`: `equipoAleatorio`, `elegirAccion` (fácil / normal / difícil)
 - [ ] `js/pages/batalla.js`: `iniciarCPU` (arena, botones, registro de turnos)
-- [ ] `css/catalogo.css`: colores por tipo
+- [x] `css/base.css` + `css/componentes.css` + `css/catalogo.css`: colores por tipo y diseño del catálogo
 
 ### Samu
 - [ ] Crear proyecto en [Firebase](https://console.firebase.google.com): activar **Authentication → Anónimo** y **Realtime Database**
@@ -120,7 +136,7 @@ batalla contra CPU → modo online.
 - [ ] Registrar una app web y pegar la configuración en `js/online/firebase-config.js`
 - [ ] Agregar el dominio de Vercel en Authentication → Configuración → Dominios autorizados
 - [ ] `js/online/firebase.js`: descomentar los imports del CDN y hacer `conectar()` con login anónimo
-- [ ] `js/utils/storage.js` + `js/components/teamSlot.js` + `js/pages/equipo.js`: nombre y 6 Pokémon (reutiliza tarjeta y paginación de Yhank)
+- [ ] `js/utils/storage.js` + `js/components/teamSlot.js` + `js/pages/equipo.js`: nombre y 6 Pokémon. Reutiliza `crearTarjeta(p, { alHacerClic })`, `renderPaginacion`, `paginar` y `obtenerTiposDeTodos` para el color de las cartas (`equipo.html` ya carga `css/componentes.css`)
 - [ ] `js/pages/lobby.js`: dos modos; CPU → `batalla.html?modo=cpu&dificultad=...`
 - [ ] `js/online/presencia.js`: jugadores en línea con `onDisconnect`
 - [ ] `js/online/matchmaking.js`: cola y emparejamiento con transacción

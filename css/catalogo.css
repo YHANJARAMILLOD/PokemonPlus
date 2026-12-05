@@ -1,5 +1,211 @@
-/* catalogo.css — Yhank: tarjetas, filtros por tipo, paginación y ficha.
-   TODO (Yhank): un color por tipo (.tipo-fire, .tipo-water, ...). */
-.card { background: var(--panel); border-radius: var(--radio); padding: 0.75rem; cursor: pointer; }
-.filtros { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
-.paginacion { display: flex; justify-content: center; gap: 0.5rem; margin-top: 1.5rem; }
+/* catalogo.css — Yhank: portada, buscador, barra de tipos y ficha (ventana y página). */
+
+/* ---------- Portada ---------- */
+.portada {
+  display: grid;
+  grid-template-columns: 1fr minmax(260px, 360px);
+  align-items: end;
+  gap: 1.5rem 3rem;
+  padding: 2.5rem 0 1.75rem;
+}
+
+.portada h1 {
+  margin: 0;
+  font-size: clamp(2.75rem, 7.5vw, 6rem);
+  font-weight: 900;
+  font-stretch: 125%;
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+}
+
+.portada p {
+  max-width: 44ch;
+  margin: 1rem 0 0;
+  color: var(--tinta-suave);
+  font-size: 1.125rem;
+}
+
+.buscador label { display: block; margin-bottom: 0.4rem; font-weight: 700; }
+
+.buscador input {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  border: 2px solid var(--tinta);
+  border-radius: 14px;
+  background: var(--blanco);
+  color: var(--tinta);
+  font: inherit;
+  font-size: 1.0625rem;
+}
+
+.buscador input:disabled { opacity: 0.5; }
+
+@media (max-width: 760px) {
+  .portada { grid-template-columns: 1fr; }
+}
+
+/* ---------- Barra de tipos (se queda arriba al bajar) ---------- */
+.tipos {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  gap: 0.4rem;
+  overflow-x: auto;
+  margin: 0 calc(-1 * clamp(1rem, 4vw, 2.5rem));
+  padding: 0.75rem clamp(1rem, 4vw, 2.5rem);
+  background: rgb(237 240 244 / 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--linea);
+  scrollbar-width: thin;
+}
+
+.tipos:empty { display: none; }
+
+/* ---------- Ficha ---------- */
+.ficha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  background: var(--blanco);
+}
+
+.ficha-arte {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  min-height: 420px;
+  padding: 2rem 1.5rem 1.5rem;
+  background: var(--c);
+  color: var(--t);
+}
+
+.ficha-marca {
+  position: absolute;
+  z-index: -1;
+  top: -0.1em;
+  left: -0.04em;
+  font-size: clamp(8rem, 16vw, 13rem);
+  font-weight: 900;
+  font-stretch: 125%;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  color: transparent;
+  -webkit-text-stroke: 3px var(--t);
+  opacity: 0.28;
+}
+
+.ficha-imagen {
+  width: min(100%, 340px);
+  filter: drop-shadow(0 12px 16px rgb(22 27 38 / 0.3));
+}
+
+.ficha-acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+.ficha-estado { margin: 0; min-height: 1.5em; font-size: 0.875rem; font-weight: 600; }
+
+.ficha-info { padding: 1.75rem 2rem 2rem; }
+
+.ficha-numero {
+  margin: 0;
+  color: var(--tinta-suave);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.ficha-nombre {
+  margin: 0.1rem 0 0.15rem;
+  font-size: clamp(2.25rem, 4.5vw, 3.25rem);
+  font-weight: 900;
+  font-stretch: 125%;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.ficha-categoria { margin: 0 0 0.75rem; color: var(--tinta-suave); font-weight: 600; }
+.ficha-tipos { display: flex; gap: 0.4rem; margin: 0 0 1rem; }
+.ficha-tipos .chip { font-size: 0.875rem; padding: 0.25rem 0.8rem; }
+.ficha-descripcion { max-width: 52ch; margin: 0 0 1.25rem; font-size: 1.0625rem; }
+
+.ficha-datos {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: start;
+  gap: 0.25rem 2.25rem;
+  margin: 0 0 1.5rem;
+}
+
+.ficha-datos dt { color: var(--tinta-suave); font-size: 0.875rem; }
+.ficha-datos dd { margin: 0; font-size: 1.25rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+.ficha-subtitulo { margin: 0 0 0.75rem; font-size: 1rem; font-weight: 800; }
+.ficha-stats { display: grid; gap: 0.45rem; }
+
+/* La barra de color usa el color del tipo; los tipos claros necesitan un borde */
+.ficha .stat-relleno { background: var(--c); }
+
+/* ---------- Ventana (dialog) ---------- */
+.ficha-dialogo {
+  width: min(980px, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  border: 0;
+  border-radius: 28px;
+  background: var(--blanco);
+  color: var(--tinta);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.ficha-dialogo::backdrop {
+  background: rgb(22 27 38 / 0.6);
+  backdrop-filter: blur(3px);
+}
+
+.ficha-dialogo[open] { animation: abrir-ficha 0.22s ease-out; }
+
+@keyframes abrir-ficha {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+}
+
+.ficha-barra {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: var(--blanco);
+  border-bottom: 1px solid var(--linea);
+}
+
+.ficha-navegacion { display: flex; gap: 0.5rem; }
+.ficha-contenido { min-height: 420px; transition: opacity 0.15s; }
+.ficha-contenido[aria-busy='true'] { opacity: 0.55; }
+.ficha-contenido > .mensaje { padding: 2rem; }
+
+/* ---------- Ficha como página (pages/pokemon.html) ---------- */
+.pagina-ficha .ficha-barra {
+  position: static;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  padding: 1rem 0;
+  background: none;
+  border: 0;
+}
+
+.ficha-pagina { border-radius: 28px; overflow: hidden; }
+
+@media (max-width: 760px) {
+  .ficha { grid-template-columns: 1fr; }
+  .ficha-arte { min-height: 300px; }
+  .ficha-info { padding: 1.5rem 1.25rem; }
+  .ficha-datos { gap: 0.25rem 1.5rem; }
+  .stat { grid-template-columns: 6.5rem 2rem 1fr; gap: 0.5rem; }
+  .ficha-dialogo { width: 100%; max-height: 100dvh; border-radius: 22px 22px 0 0; margin-bottom: 0; }
+}

@@ -1,0 +1,252 @@
+/* componentes.css — Yhank: piezas reutilizables (tarjeta, chips, botones, paginación,
+   barras, filas). Lo cargan el catálogo, la ficha y equipo.html. */
+
+/* ---------- Tarjeta ---------- */
+.card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0.75rem 0.9rem 0.9rem;
+  border-radius: 22px;
+  background: var(--c);
+  color: var(--t);
+  text-decoration: none;
+  box-shadow: inset 0 0 0 2px rgb(22 27 38 / 0.12);
+  container-type: inline-size;
+}
+
+/* El número gigante de la Pokédex, en contorno, detrás de la ilustración */
+.card-marca {
+  position: absolute;
+  z-index: -1;
+  top: 0.06em;
+  right: 0.12em;
+  font-size: 38cqi;
+  font-weight: 900;
+  font-stretch: 125%;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  color: transparent;
+  -webkit-text-stroke: 2px var(--t);
+  opacity: 0.35;
+  font-variant-numeric: tabular-nums;
+}
+
+.card-imagen {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  margin: 0.25rem 0 0.35rem;
+  filter: drop-shadow(0 6px 8px rgb(22 27 38 / 0.25));
+  transition: transform 0.2s ease-out;
+}
+
+.card:hover .card-imagen,
+.card:focus-visible .card-imagen { transform: translateY(-4px) scale(1.04); }
+
+.card-numero {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  opacity: 0.75;
+  font-variant-numeric: tabular-nums;
+}
+
+.card-nombre {
+  margin: 0 0 0.5rem;
+  font-size: 1.125rem;
+  font-weight: 800;
+  font-stretch: 110%;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.card-pie {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.card-tipos { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.card .chip { padding: 0.1rem 0.45rem; font-size: 0.6875rem; border-width: 1.5px; }
+
+.card-anio {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  opacity: 0.75;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Chips de tipo ---------- */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  border: 2px solid rgb(22 27 38 / 0.35);
+  background: var(--c, var(--blanco));
+  color: var(--t, var(--tinta));
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.chip-boton {
+  padding: 0.4rem 0.85rem;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.chip-boton:hover { border-color: var(--tinta); }
+
+.chip-todos { --c: var(--tinta); --t: var(--blanco); border-color: var(--tinta); }
+
+.chip-cantidad {
+  font-size: 0.75rem;
+  font-weight: 600;
+  opacity: 0.75;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Botones ---------- */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--tinta);
+  border-radius: 999px;
+  background: var(--blanco);
+  color: var(--tinta);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.boton:hover { background: var(--papel); }
+.boton:disabled { opacity: 0.35; cursor: default; }
+.boton[aria-pressed='true'] { background: var(--tinta); color: var(--blanco); }
+
+/* ---------- Paginación ---------- */
+.paginacion { display: flex; align-items: center; gap: 0.3rem; flex-wrap: wrap; }
+
+.paginacion button {
+  min-width: 2.25rem;
+  height: 2.25rem;
+  padding: 0 0.6rem;
+  border: 2px solid var(--linea);
+  border-radius: 999px;
+  background: var(--blanco);
+  color: var(--tinta);
+  font: inherit;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.paginacion button:hover:not(:disabled) { border-color: var(--tinta); }
+
+.paginacion button[aria-current='page'] {
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: var(--blanco);
+}
+
+.paginacion button:disabled { opacity: 0.35; cursor: default; }
+.paginacion .puntos { color: var(--tinta-suave); padding: 0 0.15rem; }
+
+/* ---------- Barras de estadísticas ---------- */
+.stat {
+  display: grid;
+  grid-template-columns: 7.5rem 2.25rem 1fr;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.stat-nombre { color: var(--tinta-suave); font-size: 0.9375rem; }
+.stat-valor { font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
+
+.stat-pista {
+  height: 0.6rem;
+  border-radius: 999px;
+  background: var(--papel);
+  overflow: hidden;
+}
+
+.stat-relleno {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--c, var(--tinta));
+  box-shadow: inset 0 0 0 1px rgb(22 27 38 / 0.2);
+}
+
+/* ---------- Filas del catálogo ---------- */
+.fila { margin-block: 2.75rem; }
+
+.fila-cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.fila-titulo {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2.125rem);
+  font-weight: 900;
+  font-stretch: 125%;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+.fila-titulo:focus { outline: none; }
+
+.fila-titulo::before {
+  content: '';
+  flex: none;
+  width: 0.65em;
+  height: 0.65em;
+  border-radius: 50%;
+  background: var(--c, var(--rojo));
+  box-shadow: inset 0 0 0 2px rgb(22 27 38 / 0.3);
+}
+
+.fila-conteo { margin: 0; color: var(--tinta-suave); font-weight: 600; }
+.fila-cabeza nav { margin-left: auto; }
+
+.fila-cartas {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1rem;
+  transition: opacity 0.15s;
+}
+
+.fila[aria-busy='true'] .fila-cartas { opacity: 0.5; }
+.fila-cartas > .mensaje { grid-column: 1 / -1; }
+
+#resultados .fila-cartas { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+
+@media (max-width: 1100px) {
+  .fila-cartas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 560px) {
+  .fila-cartas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+  .fila-cabeza nav { margin-left: 0; width: 100%; }
+}
+
+/* Mensajes de error con botón */
+.mensaje-error p { margin: 0 0 0.75rem; }

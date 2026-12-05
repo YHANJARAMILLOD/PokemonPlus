@@ -8,6 +8,9 @@ const BASE = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/p
 /** Ilustración oficial, para las tarjetas y la ficha. */
 export const artwork = (id) => `${BASE}/other/official-artwork/${id}.png`;
 
+/** Ilustración oficial con los colores alternativos (shiny). */
+export const artworkShiny = (id) => `${BASE}/other/official-artwork/shiny/${id}.png`;
+
 /** GIF animado de frente (rival en la batalla). */
 export const gifFrente = (id) => `${BASE}/other/showdown/${id}.gif`;
 
