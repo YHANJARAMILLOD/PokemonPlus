@@ -8,7 +8,7 @@ contra un entrenador virtual (3 dificultades) o contra otra persona en línea.
 Proyecto de aula **Desarrollo Web 1 — PA3-4 (API REST)**, Universidad Nacional de Colombia.
 Equipo: **Yhank** y **Samu**.
 
-- Sitio publicado: _URL_VERCEL_ *(se actualiza solo con cada push a `main`)*
+- Sitio publicado: https://pokemon-plus.vercel.app *(se actualiza solo con cada push a `main`)*
 - Repositorio: https://github.com/YHANJARAMILLOD/PokemonPlus
 
 ---
