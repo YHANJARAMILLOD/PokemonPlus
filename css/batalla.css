@@ -1,0 +1,303 @@
+/* batalla.css — Yhank: arena, cajas de PS, botones de ataque y cambio, registro y final. */
+
+.batalla {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
+  grid-template-areas:
+    'aviso aviso'
+    'arena registro'
+    'panel registro';
+  gap: 1.25rem;
+  padding-top: 0.5rem;
+}
+
+.batalla-aviso {
+  grid-area: aviso;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--tinta);
+  border-radius: 14px;
+  background: var(--blanco);
+  font-weight: 600;
+}
+
+/* ---------- Campo ---------- */
+.arena {
+  grid-area: arena;
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto;
+  gap: 0.5rem;
+  padding: 1.25rem clamp(1rem, 3vw, 2rem);
+  border-radius: 28px;
+  background: var(--blanco);
+  border: 2px solid var(--linea);
+  overflow: hidden;
+}
+
+.lado {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+}
+
+.lado-propio .escenario { order: -1; }
+
+.escenario {
+  position: relative;
+  isolation: isolate;
+  height: 190px;
+}
+
+/* Plataforma en el color del tipo */
+.escenario::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 8%;
+  right: 8%;
+  bottom: 6px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--c, var(--linea));
+  box-shadow: inset 0 -5px 0 rgb(22 27 38 / 0.18);
+}
+
+.escenario-marca {
+  position: absolute;
+  z-index: -2;
+  inset: 0 0 auto;
+  text-align: center;
+  font-size: clamp(4.5rem, 9vw, 7rem);
+  font-weight: 900;
+  font-stretch: 125%;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  color: transparent;
+  -webkit-text-stroke: 2px var(--tinta);
+  opacity: 0.1;
+}
+
+.sprite {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  translate: -50% 0;
+  scale: 1.9;
+  transform-origin: bottom center;
+  image-rendering: pixelated;
+}
+
+.lado-propio .sprite { scale: 2.2; }
+
+/* Animaciones (solo responden a lo que hace la persona) */
+.lado-propio .sprite { --dx: 28px; --dy: -14px; }
+.lado-rival .sprite { --dx: -28px; --dy: 14px; }
+
+.sprite.golpea { animation: golpea 0.32s ease-in-out; }
+.sprite.recibe { animation: recibe 0.5s steps(2) 2; }
+.sprite.cae { animation: cae 0.5s ease-in forwards; }
+.sprite.entra { animation: entra 0.35s ease-out; }
+
+@keyframes golpea { 50% { transform: translate(var(--dx), var(--dy)); } }
+@keyframes recibe { 50% { opacity: 0.15; } }
+@keyframes cae { to { transform: translateY(36px); opacity: 0; } }
+@keyframes entra { from { transform: translateY(12px); opacity: 0; } }
+
+/* ---------- Caja de PS ---------- */
+.caja {
+  justify-self: center;
+  width: min(100%, 300px);
+  padding: 0.75rem 1rem 0.85rem;
+  border: 2px solid var(--tinta);
+  border-radius: 18px;
+  background: var(--blanco);
+}
+
+.caja p { margin: 0; }
+
+.caja-entrenador { color: var(--tinta-suave); font-size: 0.8125rem; font-weight: 700; }
+
+.caja-nombre {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 1.3rem;
+  font-weight: 900;
+  font-stretch: 115%;
+  line-height: 1.2;
+}
+
+.caja-nivel { font-size: 0.875rem; font-weight: 700; color: var(--tinta-suave); font-stretch: 100%; white-space: nowrap; }
+.caja-tipos { display: flex; gap: 0.25rem; margin: 0.3rem 0 0.55rem !important; }
+
+.vida {
+  height: 0.7rem;
+  border-radius: 999px;
+  background: var(--papel);
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgb(22 27 38 / 0.2);
+}
+
+.vida-relleno {
+  height: 100%;
+  border-radius: inherit;
+  background: #36a852;
+  transition: width 0.6s ease-out, background-color 0.3s;
+}
+
+.vida-relleno[data-nivel='medio'] { background: #e0a91f; }
+.vida-relleno[data-nivel='bajo'] { background: #e0443a; }
+
+.vida-texto {
+  margin-top: 0.25rem !important;
+  text-align: right;
+  font-size: 0.875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.pokebolas { display: flex; gap: 0.3rem; margin: 0.4rem 0 0; padding: 0; list-style: none; }
+
+.pokebolas li {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  border: 2px solid var(--tinta);
+  background: linear-gradient(var(--rojo) 50%, var(--blanco) 50%);
+}
+
+.pokebolas li.caido { background: var(--linea); border-color: var(--tinta-suave); }
+
+/* ---------- Panel de acciones ---------- */
+.panel {
+  grid-area: panel;
+  padding: 1.25rem;
+  border-radius: 24px;
+  background: var(--blanco);
+  border: 2px solid var(--linea);
+}
+
+.pregunta { margin: 0 0 0.85rem; font-size: 1.375rem; font-weight: 900; font-stretch: 115%; }
+.panel-subtitulo { margin: 1.25rem 0 0.6rem; font-size: 1rem; font-weight: 800; }
+
+.ataques { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+
+.ataque {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  padding: 0.9rem 1.1rem;
+  border: 2px solid rgb(22 27 38 / 0.35);
+  border-radius: 18px;
+  background: var(--c);
+  color: var(--t);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ataque:hover:not(:disabled) { border-color: var(--tinta); }
+.ataque:disabled { opacity: 0.45; cursor: default; }
+.ataque-nombre { font-size: 1.2rem; font-weight: 900; font-stretch: 115%; }
+.ataque-detalle { font-size: 0.875rem; font-weight: 600; }
+.ataque-efecto { font-size: 0.8125rem; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+
+.cambios { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.5rem; }
+
+.cambio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  min-width: 0;
+  padding: 0.35rem 0.35rem 0.5rem;
+  border: 2px solid var(--linea);
+  border-radius: 14px;
+  background: var(--papel);
+  color: var(--tinta);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cambio:hover:not(:disabled) { border-color: var(--tinta); }
+.cambio:disabled { cursor: default; }
+.cambio:disabled:not([aria-current]) { opacity: 0.4; }
+.cambio[aria-current] { border-color: var(--tinta); background: var(--blanco); }
+.cambio img { width: 56px; height: 56px; image-rendering: pixelated; }
+.cambio-nombre { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.mini-vida { width: 100%; height: 4px; border-radius: 999px; background: var(--linea); overflow: hidden; }
+.mini-vida span { display: block; height: 100%; background: #36a852; }
+
+/* ---------- Registro ---------- */
+.registro {
+  grid-area: registro;
+  align-self: start;
+  max-height: 640px;
+  overflow: auto;
+  padding: 0.25rem 1.25rem 1rem;
+  border-radius: 24px;
+  background: var(--blanco);
+  border: 2px solid var(--linea);
+}
+
+.registro-lista,
+.registro-eventos { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.4rem; font-size: 0.9375rem; }
+.registro-lista { gap: 0.9rem; }
+.registro-turno { margin: 0 0 0.3rem; color: var(--tinta-suave); font-size: 0.8125rem; font-weight: 800; }
+.registro-fuerte { font-weight: 800; }
+
+/* ---------- Final ---------- */
+.final {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(237 240 244 / 0.88);
+  backdrop-filter: blur(2px);
+}
+
+.final-caja { max-width: 32rem; text-align: center; }
+
+.final-titulo {
+  margin: 0;
+  font-size: clamp(3rem, 8vw, 5rem);
+  font-weight: 900;
+  font-stretch: 125%;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+
+.final-titulo:focus { outline: none; }
+.final-caja p { font-size: 1.125rem; }
+.final-acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+.boton-principal { background: var(--tinta); color: var(--blanco); }
+.boton-principal:hover { background: #2b3242; }
+
+/* ---------- Pantallas pequeñas ---------- */
+@media (max-width: 900px) {
+  .batalla {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'aviso' 'arena' 'panel' 'registro';
+  }
+  .registro { max-height: 280px; }
+}
+
+@media (max-width: 560px) {
+  .escenario { height: 150px; }
+  .sprite { scale: 1.5; }
+  .lado-propio .sprite { scale: 1.7; }
+  .caja { padding: 0.6rem 0.75rem; }
+  .caja-nombre { font-size: 1.05rem; }
+  .cambios { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ataques { grid-template-columns: 1fr; }
+}

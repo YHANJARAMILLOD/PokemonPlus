@@ -64,7 +64,8 @@ PokemonPlus/
 │   ├── base.css               # Fuente, colores, colores por tipo, barra superior (compartido)
 │   ├── componentes.css        # Tarjeta, chips, botones, paginación, barras, filas
 │   ├── catalogo.css           # Portada, buscador, barra de tipos, ficha
-│   └── juego.css              # Equipo, lobby y arena
+│   ├── batalla.css            # Arena, PS, ataques, registro
+│   └── juego.css              # Equipo y lobby
 ├── js/
 │   ├── api/
 │   │   ├── pokeapi.js         # Todas las peticiones GET (fetch + async/await)
@@ -77,6 +78,7 @@ PokemonPlus/
 │   │   ├── typeRow.js         # Fila del catálogo con su paginación
 │   │   ├── pokemonDetail.js   # Contenido de la ficha (shiny, grito, stats)
 │   │   ├── fichaModal.js      # Ventana de la ficha sobre el catálogo
+│   │   ├── arena.js           # Pantalla de batalla (sirve para CPU y online)
 │   │   └── teamSlot.js        # Casilla del equipo
 │   ├── pages/                 # Un controlador por página HTML
 │   │   └── catalogo.js  detalle.js  equipo.js  lobby.js  batalla.js
@@ -84,7 +86,7 @@ PokemonPlus/
 │   │   ├── tipos.js           # Tabla de efectividad
 │   │   ├── ataques.js         # 2 ataques por Pokémon según su tipo
 │   │   ├── danio.js           # Fórmula de daño
-│   │   ├── motor.js           # crearBatalla / resolverTurno / hayGanador
+│   │   ├── motor.js           # crearBatalla / resolverTurno / hayGanador / crearAleatorio
 │   │   └── ia.js              # Entrenador virtual y dificultades
 │   ├── online/                # Firebase
 │   │   ├── firebase-config.js # Claves web del proyecto Firebase
@@ -124,10 +126,10 @@ batalla contra CPU → modo online.
 - [x] `js/pages/catalogo.js`: filas por tipo, buscador y ficha en `index.html`
 - [x] `js/components/typeFilter.js`: botones de los 17 tipos + "Los 151"
 - [x] `js/pages/detalle.js` + `js/components/statBar.js`: ficha (ventana y `pages/pokemon.html`), shiny y grito
-- [ ] `js/game/tipos.js`, `ataques.js`, `danio.js`: completar tablas y fórmula
-- [ ] `js/game/motor.js`: `prepararPokemon`, `crearBatalla`, `resolverTurno`, `hayGanador`
-- [ ] `js/game/ia.js`: `equipoAleatorio`, `elegirAccion` (fácil / normal / difícil)
-- [ ] `js/pages/batalla.js`: `iniciarCPU` (arena, botones, registro de turnos)
+- [x] `js/game/tipos.js`, `ataques.js`, `danio.js`: tabla de los 17 tipos, ataques y fórmula
+- [x] `js/game/motor.js`: `prepararPokemon`, `crearBatalla`, `resolverTurno`, `hayGanador`, `crearAleatorio`
+- [x] `js/game/ia.js`: `equipoAleatorio`, `elegirAccion` (fácil / normal / difícil)
+- [x] `js/pages/batalla.js` + `js/components/arena.js`: `iniciarCPU` (arena, ataques, cambios, registro y pantalla final)
 - [x] `css/base.css` + `css/componentes.css` + `css/catalogo.css`: colores por tipo y diseño del catálogo
 
 ### Samu
@@ -141,7 +143,7 @@ batalla contra CPU → modo online.
 - [ ] `js/online/presencia.js`: jugadores en línea con `onDisconnect`
 - [ ] `js/online/matchmaking.js`: cola y emparejamiento con transacción
 - [ ] `js/online/sala.js`: crear/unirse por código, enviar acciones, escuchar la sala
-- [ ] `js/pages/batalla.js`: `iniciarOnline` usando el motor de Yhank
+- [ ] `js/pages/batalla.js`: `iniciarOnline` usando `crearArena` y `resolverTurno` con `crearAleatorio(semilla)` (los pasos están en el comentario de la función)
 - [ ] Capturas en `docs/capturas/`, video en `docs/video.md`, documento `.docx` de entrega
 
 ---
@@ -167,21 +169,33 @@ batalla contra CPU → modo online.
 
 **Acción de un turno:** `{ tipo: 'atacar', indice: 0 | 1 }` o `{ tipo: 'cambiar', indice: 0..5 }`
 
-**Estado de la batalla:** `{ equipos: [A, B], activos: [0, 0], turno: 1, log: [], ganador: null | 0 | 1 }`
+**Estado de la batalla:** `{ equipos: [A, B], activos: [0, 0], turno: 1, ganador: null | 0 | 1, eventos: [], log: [] }`
+
+`eventos` trae lo que pasó en el último turno (`cambio`, `ataque`, `debilitado`, `entra`, `fin`) y `log` todos los
+de la partida. El motor no escribe textos: `arena.js` convierte cada evento en mensaje y animación desde el punto de
+vista de quien juega ("Pikachu usó Rayo" / "Pikachu del rival usó Rayo").
 
 **Reglas del combate**
 - Los cambios van primero; luego ataca el Pokémon más rápido.
-- Daño = `((2·nivel/5 + 2) · poder · ataque/defensa) / 50 + 2` × STAB 1.5 × efectividad de tipo × aleatorio 0.85–1.
+- Daño = `((2·nivel/5 + 2) · poder · ataque/defensa) / 50 + 2` × STAB 1.5 × efectividad de tipo × crítico 1.5 (1/16) × aleatorio 0.85–1.
+- Stats al nivel con la fórmula de los juegos; "ataque" es el mayor entre Ataque y At. especial y "defensa" el promedio de las dos defensas.
+- Cada Pokémon tiene 2 ataques: uno por tipo, o uno de su tipo + Placaje si tiene uno solo.
 - Si un Pokémon cae, entra el siguiente vivo; gana quien deje al rival sin Pokémon.
-- `resolverTurno` recibe la función aleatoria: en línea los dos navegadores usan la misma semilla de la sala y obtienen el mismo resultado.
+- `resolverTurno` recibe la función aleatoria: en línea los dos navegadores usan `crearAleatorio(semilla)` con la misma semilla de la sala y obtienen el mismo resultado (probado).
 
 **Entrenador virtual** (equipo de 6 Pokémon aleatorios de la Gen I)
 
 | Dificultad | Nivel rival | Cómo elige |
 |---|---|---|
 | Fácil | 45 | Ataque al azar |
-| Normal | 50 | El ataque más efectivo el 70 % de las veces |
-| Difícil | 55 | Siempre el más efectivo y cambia de Pokémon si está en desventaja |
+| Normal | 50 | El ataque que más daño hace, el 70 % de las veces |
+| Difícil | 55 | Siempre el que más daño hace, y cambia de Pokémon si lo van a dejar fuera de combate y tiene uno mejor en la banca |
+
+En 400 partidas simuladas, un jugador que acierta el mejor ataque el 70 % de las veces gana el 91 % en Fácil,
+el 50 % en Normal y el 19 % en Difícil.
+
+Para probar la batalla sin pasar por el lobby: `pages/batalla.html?modo=cpu&dificultad=normal`. Si no hay equipo
+guardado, al jugador le tocan 6 Pokémon al azar.
 
 ## Base de datos (Firebase Realtime Database) — responsable: Samu
 
