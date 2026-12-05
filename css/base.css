@@ -1,0 +1,42 @@
+/* base.css — compartido: variables, barra superior, tipografía y grilla. */
+:root {
+  --fondo: #101114;
+  --panel: #1b1d22;
+  --texto: #f2f2f2;
+  --suave: #9aa0aa;
+  --acento: #e3350d; /* rojo Poké Ball */
+  --radio: 10px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--fondo);
+  color: var(--texto);
+}
+
+a { color: inherit; }
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 2rem;
+}
+
+.topbar .logo { color: var(--acento); font-weight: 800; text-decoration: none; font-size: 1.4rem; }
+.topbar nav a { margin-left: 1rem; text-decoration: none; color: var(--suave); }
+
+main { padding: 0 2rem 2rem; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 1rem;
+}
+
+.mensaje { color: var(--suave); }
+
+footer { text-align: center; color: var(--suave); padding: 2rem; font-size: 0.85rem; }

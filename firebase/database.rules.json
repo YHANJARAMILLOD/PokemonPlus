@@ -1,0 +1,18 @@
+{
+  "rules": {
+    "jugadores": {
+      ".read": "auth != null",
+      "$uid": { ".write": "auth != null && auth.uid === $uid" }
+    },
+    "cola": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "salas": {
+      "$codigo": {
+        ".read": "auth != null",
+        ".write": "auth != null && (!data.exists() || data.child('host').val() === auth.uid || data.child('invitado').val() === auth.uid || !data.child('invitado').exists())"
+      }
+    }
+  }
+}

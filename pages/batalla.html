@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<!-- PokémonPlus · Batalla -->
+<!-- Dueño: Yhank (modo CPU) · Samu (modo online) -->
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <meta name="author" content="Yhank y Samu">
+        <meta name="description" content="PokémonPlus: Batalla.">
+
+        <title>PokémonPlus: Batalla</title>
+        <link rel="stylesheet" href="../css/base.css">
+        <link rel="stylesheet" href="../css/juego.css">
+    </head>
+
+    <body>
+        <header class="topbar">
+            <a class="logo" href="../index.html">PokémonPlus</a>
+            <nav>
+                <a href="../index.html">Catálogo</a>
+                <a href="equipo.html">Jugar</a>
+            </nav>
+        </header>
+
+        <main>
+            <!-- Modo por URL: ?modo=cpu&dificultad=facil  o  ?modo=online&sala=ABC123 -->
+            <section id="arena" class="arena">
+                <div id="rival" class="lado rival"></div>
+                <div id="jugador" class="lado jugador"></div>
+            </section>
+            <section id="acciones" class="acciones"></section>
+            <ol id="registro" class="registro"></ol>
+        </main>
+
+        <script type="module" src="../js/pages/batalla.js"></script>
+    </body>
+
+</html>

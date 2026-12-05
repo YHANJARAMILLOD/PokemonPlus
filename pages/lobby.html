@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<!-- PokémonPlus · Elige modo de juego -->
+<!-- Dueño: Samu -->
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <meta name="author" content="Yhank y Samu">
+        <meta name="description" content="PokémonPlus: Elige modo de juego.">
+
+        <title>PokémonPlus: Elige modo de juego</title>
+        <link rel="stylesheet" href="../css/base.css">
+        <link rel="stylesheet" href="../css/juego.css">
+    </head>
+
+    <body>
+        <header class="topbar">
+            <a class="logo" href="../index.html">PokémonPlus</a>
+            <nav>
+                <a href="../index.html">Catálogo</a>
+                <a href="equipo.html">Jugar</a>
+            </nav>
+        </header>
+
+        <main>
+            <h1 id="saludo">Hola, entrenador</h1>
+            <section class="modos">
+                <article class="modo" id="modo-cpu">
+                    <h2>Contra entrenador virtual</h2>
+                    <button data-dificultad="facil">Fácil</button>
+                    <button data-dificultad="normal">Normal</button>
+                    <button data-dificultad="dificil">Difícil</button>
+                </article>
+                <article class="modo" id="modo-online">
+                    <h2>Online</h2>
+                    <button id="buscar">Buscar partida</button>
+                    <button id="crear-sala">Crear sala</button>
+                    <input id="codigo-sala" placeholder="Código de sala" maxlength="6">
+                    <button id="unirse">Unirse</button>
+                    <p id="estado-online"></p>
+                    <ul id="jugadores-online"></ul>
+                </article>
+            </section>
+        </main>
+
+        <script type="module" src="../js/pages/lobby.js"></script>
+    </body>
+
+</html>

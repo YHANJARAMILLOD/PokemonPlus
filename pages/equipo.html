@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<!-- PokémonPlus · Arma tu equipo -->
+<!-- Dueño: Samu -->
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <meta name="author" content="Yhank y Samu">
+        <meta name="description" content="PokémonPlus: Arma tu equipo.">
+
+        <title>PokémonPlus: Arma tu equipo</title>
+        <link rel="stylesheet" href="../css/base.css">
+        <link rel="stylesheet" href="../css/juego.css">
+    </head>
+
+    <body>
+        <header class="topbar">
+            <a class="logo" href="../index.html">PokémonPlus</a>
+            <nav>
+                <a href="../index.html">Catálogo</a>
+                <a href="equipo.html">Jugar</a>
+            </nav>
+        </header>
+
+        <main>
+            <h1>Arma tu equipo</h1>
+            <form id="form-entrenador">
+                <label for="nombre">Nombre de entrenador</label>
+                <input id="nombre" name="nombre" maxlength="16" required>
+                <!-- 6 casillas, creadas con js/components/teamSlot.js -->
+                <section id="equipo" class="equipo"></section>
+                <button type="submit" id="entrar" disabled>Entrar</button>
+            </form>
+            <!-- Selector: tarjetas del catálogo reutilizadas (card.js + pagination.js) -->
+            <section id="filtros" class="filtros"></section>
+            <section id="selector" class="grid"></section>
+            <nav id="paginacion" class="paginacion"></nav>
+        </main>
+
+        <script type="module" src="../js/pages/equipo.js"></script>
+    </body>
+
+</html>

@@ -1,0 +1,6 @@
+/* juego.css — equipo y lobby (Samu), arena de batalla (Yhank). */
+.equipo { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.5rem; }
+.modos { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.modo { background: var(--panel); border-radius: var(--radio); padding: 1rem; }
+.arena { display: grid; grid-template-rows: 1fr 1fr; min-height: 320px; }
+.registro { color: var(--suave); }

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<!-- PokémonPlus · Catálogo de la 1.ª generación -->
+<!-- Dueño: Yhank -->
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <meta name="author" content="Yhank y Samu">
+        <meta name="description" content="Catálogo de los 151 Pokémon de la primera generación y minijuego de combates por turnos, con datos de PokeAPI.">
+
+        <title>PokémonPlus: catálogo y combates</title>
+        <link rel="stylesheet" href="css/base.css">
+        <link rel="stylesheet" href="css/catalogo.css">
+    </head>
+
+    <body>
+        <header class="topbar">
+            <a class="logo" href="index.html">PokémonPlus</a>
+            <nav>
+                <a href="index.html">Catálogo</a>
+                <a href="pages/equipo.html">Jugar</a>
+            </nav>
+        </header>
+
+        <main>
+            <!-- Los botones de tipo los crea js/components/typeFilter.js -->
+            <section id="filtros" class="filtros"></section>
+            <!-- Las tarjetas las crea js/components/card.js (nunca escritas aquí) -->
+            <section id="catalogo" class="grid"></section>
+            <!-- Los botones de página los crea js/components/pagination.js -->
+            <nav id="paginacion" class="paginacion"></nav>
+        </main>
+
+        <footer>© 2026 PokémonPlus · Datos de <a href="https://pokeapi.co">PokeAPI</a></footer>
+
+        <script type="module" src="js/pages/catalogo.js"></script>
+    </body>
+
+</html>
