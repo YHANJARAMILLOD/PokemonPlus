@@ -24,26 +24,76 @@
     <body>
         <header class="topbar">
             <a class="logo" href="../index.html">PokémonPlus</a>
-            <nav>
+            <nav aria-label="Principal">
                 <a href="../index.html">Catálogo</a>
-                <a href="equipo.html">Jugar</a>
+                <a href="equipo.html" aria-current="page">Jugar</a>
             </nav>
         </header>
 
-        <main>
-            <h1>Arma tu equipo</h1>
-            <form id="form-entrenador">
-                <label for="nombre">Nombre de entrenador</label>
-                <input id="nombre" name="nombre" maxlength="16" required>
+        <main class="pagina-equipo">
+            <section class="equipo-portada">
+                <h1>Arma tu equipo</h1>
+                <p>Elige 6 Pokémon de la primera generación y hasta 4 ataques para cada uno.</p>
+            </section>
+
+            <form id="form-entrenador" class="panel-entrenador" novalidate>
+                <div class="entrenador-controles">
+                    <div class="campo-nombre">
+                        <label for="nombre">Nombre de entrenador <span aria-hidden="true">*</span></label>
+                        <span id="nombre-ayuda" class="hint">Entre 1 y 16 caracteres.</span>
+                        <input
+                            id="nombre"
+                            name="nombre"
+                            type="text"
+                            maxlength="16"
+                            required
+                            autocomplete="nickname"
+                            autocorrect="off"
+                            spellcheck="false"
+                            aria-describedby="nombre-ayuda"
+                            data-error="nombre-error"
+                            placeholder="Ej. Ash"
+                        >
+                        <p id="nombre-error" class="error-msg">Escribe un nombre de entrenador (máximo 16 caracteres).</p>
+                    </div>
+
+                    <div class="entrenador-acciones">
+                        <span id="conteo-equipo" class="conteo-equipo">0 / 6 Pokémon</span>
+                        <button type="button" id="equipo-aleatorio" class="boton">Equipo aleatorio</button>
+                        <button type="submit" id="entrar" class="boton boton-principal">Ir al lobby</button>
+                    </div>
+                </div>
+
+                <p id="estado-equipo" class="estado-equipo" aria-live="polite"></p>
                 <!-- 6 casillas, creadas con js/components/teamSlot.js -->
-                <section id="equipo" class="equipo"></section>
-                <button type="submit" id="entrar" disabled>Entrar</button>
+                <section id="equipo" class="equipo" aria-label="Tu equipo de 6 Pokémon"></section>
             </form>
+
             <!-- Selector: tarjetas del catálogo reutilizadas (card.js + pagination.js) -->
-            <section id="filtros" class="filtros"></section>
-            <section id="selector" class="grid"></section>
-            <nav id="paginacion" class="paginacion"></nav>
+            <section class="selector-seccion" aria-labelledby="selector-titulo">
+                <div class="selector-cabeza">
+                    <h2 id="selector-titulo">Pokémon disponibles</h2>
+                    <search>
+                        <form id="form-buscador" class="buscador-equipo" role="search">
+                            <label for="buscar-pokemon" class="visualmente-oculto">Buscar Pokémon por nombre o número</label>
+                            <input
+                                id="buscar-pokemon"
+                                type="search"
+                                placeholder="Buscar por nombre o número (ej. Pikachu o 25)"
+                                autocomplete="off"
+                                disabled
+                            >
+                        </form>
+                    </search>
+                </div>
+
+                <nav id="filtros" class="filtros" aria-label="Filtrar por tipo"></nav>
+                <section id="selector" class="grid selector-grid" aria-live="polite"></section>
+                <nav id="paginacion" class="paginacion selector-paginacion"></nav>
+            </section>
         </main>
+
+        <dialog id="modal-pokemon" class="equipo-dialogo" closedby="any" aria-labelledby="modal-pokemon-titulo"></dialog>
 
         <script type="module" src="../js/pages/equipo.js"></script>
     </body>

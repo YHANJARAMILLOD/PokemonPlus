@@ -4,6 +4,8 @@
  * Solo 1.ª generación: ids 1–151. Cada URL se pide una sola vez (caché en memoria).
  */
 
+import { ataquesPara } from '../game/ataques.js';
+
 export const API = 'https://pokeapi.co/api/v2';
 export const TOTAL_GEN1 = 151;
 export const POR_PAGINA = 20;
@@ -143,4 +145,103 @@ export async function obtenerEspecie(id) {
     categoria,
     anio: ANIO_POR_GENERACION[datos.generation.name] ?? null,
   };
+}
+
+const VERSIONES_GEN1 = new Set(['red-blue', 'yellow']);
+const cacheAtaques = new Map();
+
+function formatearSlug(slug) {
+  return String(slug)
+    .split('-')
+    .filter(Boolean)
+    .map((parte) => parte.charAt(0).toUpperCase() + parte.slice(1))
+    .join(' ');
+}
+
+/** Detalle de un movimiento. GET /move/{id|name} */
+export async function obtenerMovimiento(url, opciones) {
+  const datos = await obtenerJSON(url, opciones);
+  const nombre = datos.names?.find((n) => n.language.name === 'es')?.name ?? formatearSlug(datos.name);
+  return {
+    slug: datos.name,
+    nombre,
+    tipo: datos.type?.name ?? 'normal',
+    poder: datos.power ?? 0,
+    categoria: datos.damage_class?.name ?? 'physical',
+    precision: datos.accuracy ?? 100,
+  };
+}
+
+/**
+ * Ataques reales de Gen I (Rojo/Azul/Amarillo) disponibles para un Pokémon.
+ * Prioriza movimientos aprendidos por nivel y de sus propios tipos (STAB), con respaldo si tiene < 2.
+ * @returns {Promise<{slug?:string, nombre:string, tipo:string, poder:number, categoria:string, precision:number}[]>}
+ */
+export async function obtenerAtaquesPokemon(id) {
+  if (!cacheAtaques.has(id)) {
+    const promesa = (async () => {
+      const datos = await obtenerJSON(`${API}/pokemon/${id}`);
+      const tiposPokemon = [...datos.types].sort((a, b) => a.slot - b.slot).map((t) => t.type.name);
+
+      const candidatos = datos.moves
+        .map((entrada) => {
+          const detallesGen1 = entrada.version_group_details.filter((v) =>
+            VERSIONES_GEN1.has(v.version_group.name),
+          );
+          if (!detallesGen1.length) return null;
+          const porNivel = detallesGen1.filter((v) => v.move_learn_method.name === 'level-up');
+          return {
+            url: entrada.move.url,
+            porNivel: porNivel.length > 0,
+            nivel: porNivel.length ? Math.max(...porNivel.map((v) => v.level_learned_at)) : 0,
+          };
+        })
+        .filter(Boolean)
+        .sort((a, b) => Number(b.porNivel) - Number(a.porNivel) || b.nivel - a.nivel)
+        .slice(0, 24);
+
+      const movimientos = [];
+      for (let i = 0; i < candidatos.length; i += 8) {
+        const lote = candidatos.slice(i, i + 8);
+        const resultados = await Promise.allSettled(lote.map((c) => obtenerMovimiento(c.url)));
+        for (const res of resultados) {
+          if (res.status === 'fulfilled' && res.value.poder > 0) {
+            movimientos.push(res.value);
+          }
+        }
+      }
+
+      const unicos = [];
+      const vistos = new Set();
+      for (const mov of movimientos) {
+        const clave = mov.nombre.toLowerCase();
+        if (vistos.has(clave)) continue;
+        vistos.add(clave);
+        unicos.push(mov);
+      }
+
+      unicos.sort((a, b) => {
+        const stabA = tiposPokemon.includes(a.tipo) ? 1 : 0;
+        const stabB = tiposPokemon.includes(b.tipo) ? 1 : 0;
+        if (stabB !== stabA) return stabB - stabA;
+        if (b.poder !== a.poder) return b.poder - a.poder;
+        return a.nombre.localeCompare(b.nombre, 'es');
+      });
+
+      if (unicos.length < 2) {
+        for (const respaldo of ataquesPara(tiposPokemon)) {
+          const clave = respaldo.nombre.toLowerCase();
+          if (vistos.has(clave)) continue;
+          vistos.add(clave);
+          unicos.push({ ...respaldo, categoria: 'physical', precision: 100 });
+        }
+      }
+
+      return unicos;
+    })();
+
+    cacheAtaques.set(id, promesa);
+    promesa.catch(() => cacheAtaques.delete(id));
+  }
+  return cacheAtaques.get(id);
 }

@@ -34,10 +34,17 @@ const hpAlNivel = (base, nivel) => Math.floor((2 * base * nivel) / 100) + nivel 
  * "ataque" usa el mayor entre Ataque y At. especial; "defensa" el promedio de las dos defensas,
  * porque los ataques del juego no distinguen físico de especial.
  */
-export async function prepararPokemon(id, nivel = 50) {
+export async function prepararPokemon(id, nivel = 50, ataquesPersonalizados = null) {
   const p = await obtenerPokemon(id);
   const s = p.stats;
   const hp = hpAlNivel(s.hp, nivel);
+  const validos = Array.isArray(ataquesPersonalizados)
+    ? ataquesPersonalizados
+        .filter((a) => a && typeof a.nombre === 'string' && typeof a.tipo === 'string' && Number(a.poder) > 0)
+        .slice(0, 4)
+        .map((a) => ({ nombre: a.nombre, tipo: a.tipo, poder: Number(a.poder) }))
+    : [];
+
   return {
     id: p.id,
     nombre: p.nombre,
@@ -52,12 +59,13 @@ export async function prepararPokemon(id, nivel = 50) {
       velocidad: statAlNivel(s.velocidad, nivel),
     },
     hpActual: hp,
-    ataques: ataquesPara(p.tipos),
+    ataques: validos.length ? validos : ataquesPara(p.tipos),
   };
 }
 
 /** Prepara un equipo completo en paralelo. */
-export const prepararEquipo = (ids, nivel = 50) => Promise.all(ids.map((id) => prepararPokemon(id, nivel)));
+export const prepararEquipo = (ids, nivel = 50, ataquesPorSlot = null) =>
+  Promise.all(ids.map((id, i) => prepararPokemon(id, nivel, ataquesPorSlot?.[i])));
 
 export function crearBatalla(equipoA, equipoB) {
   return {

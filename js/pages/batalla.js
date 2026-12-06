@@ -33,7 +33,7 @@ async function iniciarCPU(dificultadPedida) {
   let estado;
   try {
     const [mio, rival] = await Promise.all([
-      prepararEquipo(entrenador.equipo, NIVEL_JUGADOR),
+      prepararEquipo(entrenador.equipo, NIVEL_JUGADOR, entrenador.ataquesPorSlot),
       prepararEquipo(equipoAleatorio(), config.nivel),
     ]);
     estado = crearBatalla(mio, rival);

@@ -15,7 +15,7 @@ export const TIPOS_GEN1 = {
 };
 
 /** "fire" → "Fuego" */
-export const nombreTipo = (tipo) => TIPOS_GEN1[tipo] ?? tipo;
+export const nombreTipo = (tipo) => TIPOS_GEN1[tipo] ?? (tipo === 'dark' ? 'Siniestro' : tipo);
 
 /** Etiqueta pequeña de tipo con su color. */
 export function crearChipTipo(tipo) {
@@ -74,4 +74,12 @@ export function actualizarConteoTipo(contenedor, tipo, cantidad) {
     boton.append(badge);
   }
   badge.textContent = String(cantidad);
+}
+
+/** Marca el botón de tipo activo en la barra de filtros con aria-pressed. */
+export function marcarTipoActivo(contenedor, tipoActivo) {
+  for (const boton of contenedor.querySelectorAll('button[data-tipo]')) {
+    const activo = boton.dataset.tipo === (tipoActivo ?? '');
+    boton.setAttribute('aria-pressed', String(activo));
+  }
 }

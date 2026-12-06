@@ -38,6 +38,7 @@
 .tipo-dragon   { --c: #6b45e8; --t: #ffffff; }
 .tipo-fairy    { --c: #efa0c8; --t: var(--tinta); }
 .tipo-steel    { --c: #b9bbcf; --t: var(--tinta); }
+.tipo-dark     { --c: #5a4a42; --t: #ffffff; }
 .tipo-pendiente { --c: #dde3ec; --t: var(--tinta); }
 
 * { box-sizing: border-box; }
