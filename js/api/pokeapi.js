@@ -162,6 +162,12 @@ function formatearSlug(slug) {
 export async function obtenerMovimiento(url, opciones) {
   const datos = await obtenerJSON(url, opciones);
   const nombre = datos.names?.find((n) => n.language.name === 'es')?.name ?? formatearSlug(datos.name);
+  const efectoEn = datos.effect_entries?.find((e) => e.language.name === 'en');
+  const textoEfecto = `${efectoEn?.short_effect ?? ''} ${efectoEn?.effect ?? ''}`;
+  const retroceso = datos.meta?.drain < 0 ? Math.abs(datos.meta.drain) : 0;
+  const seDebilita = /\buser faints\b/i.test(textoEfecto);
+  const retrocesoSiFalla = /if the user misses.*recoil/i.test(textoEfecto);
+
   return {
     slug: datos.name,
     nombre,
@@ -169,6 +175,9 @@ export async function obtenerMovimiento(url, opciones) {
     poder: datos.power ?? 0,
     categoria: datos.damage_class?.name ?? 'physical',
     precision: datos.accuracy ?? 100,
+    ...(retroceso ? { retroceso } : {}),
+    ...(seDebilita ? { seDebilita: true } : {}),
+    ...(retrocesoSiFalla ? { retrocesoSiFalla: true } : {}),
   };
 }
 

@@ -5,6 +5,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
   grid-template-areas:
     'aviso aviso'
+    'barra barra'
     'arena registro'
     'panel registro';
   gap: 1.25rem;
@@ -19,6 +20,53 @@
   border-radius: 14px;
   background: var(--blanco);
   font-weight: 600;
+}
+
+.batalla-aviso a {
+  font-weight: 800;
+  text-underline-offset: 3px;
+}
+
+.batalla-barra {
+  grid-area: barra;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  padding: 0.65rem 1rem;
+  border-radius: 18px;
+  background: var(--blanco);
+  border: 2px solid var(--linea);
+}
+
+.batalla-meta,
+.batalla-controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.batalla-badge {
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: var(--tinta);
+  color: var(--blanco);
+  font-size: 0.8125rem;
+  font-weight: 800;
+}
+
+.batalla-turno {
+  color: var(--tinta-suave);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.boton-barra {
+  padding: 0.35rem 0.8rem;
+  font-size: 0.875rem;
 }
 
 /* ---------- Campo ---------- */
@@ -279,15 +327,119 @@
 
 .final-titulo:focus { outline: none; }
 .final-caja p { font-size: 1.125rem; }
+
+.final-resumen {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
 .final-acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
 .boton-principal { background: var(--tinta); color: var(--blanco); }
 .boton-principal:hover { background: #2b3242; }
+
+dialog.dialogo-rendirse:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.dialogo-rendirse::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgb(22 27 38 / 0.6);
+  backdrop-filter: blur(3px);
+}
+
+.dialogo-rendirse {
+  width: min(440px, calc(100% - 2rem));
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: var(--blanco);
+  color: var(--tinta);
+}
+
+.dialogo-rendirse-caja {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.5rem;
+}
+
+.dialogo-rendirse-caja h1 {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 900;
+}
+
+.dialogo-rendirse-caja p {
+  margin: 0;
+  color: var(--tinta-suave);
+}
+
+.dialogo-rendirse-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+}
+
+.sala-espera {
+  max-width: 560px;
+  margin: 2rem auto;
+  padding: 2rem 1.5rem;
+  border-radius: 28px;
+  background: var(--blanco);
+  border: 2px solid var(--linea);
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 0.85rem;
+}
+
+.sala-espera h2,
+.sala-espera p {
+  margin: 0;
+}
+
+.sala-codigo {
+  padding: 0.55rem 1.4rem;
+  border-radius: 16px;
+  background: var(--papel);
+  border: 2px dashed var(--tinta);
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  font-variant-numeric: tabular-nums;
+}
+
+.sala-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.sala-aviso-copia {
+  min-height: 1.3em;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--tinta);
+}
+
+.sala-estado-texto {
+  color: var(--tinta-suave);
+  font-weight: 600;
+}
 
 /* ---------- Pantallas pequeñas ---------- */
 @media (max-width: 900px) {
   .batalla {
     grid-template-columns: 1fr;
-    grid-template-areas: 'aviso' 'arena' 'panel' 'registro';
+    grid-template-areas: 'aviso' 'barra' 'arena' 'panel' 'registro';
   }
   .registro { max-height: 280px; }
 }

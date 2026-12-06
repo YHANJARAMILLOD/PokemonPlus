@@ -35,3 +35,47 @@ export function ataquesPara(tipos) {
   if (propios.length < 2) propios.push(PLACAJE);
   return propios.map((ataque) => ({ ...ataque }));
 }
+
+const EFECTOS_PROPIOS_GEN1 = {
+  explosion: { seDebilita: true },
+  autodestruccion: { seDebilita: true },
+  'self-destruct': { seDebilita: true },
+  'doble filo': { retroceso: 33 },
+  'double-edge': { retroceso: 33 },
+  derribo: { retroceso: 25 },
+  'take-down': { retroceso: 25 },
+  sumision: { retroceso: 25 },
+  submission: { retroceso: 25 },
+  'patada salto': { retrocesoSiFalla: true },
+  'jump-kick': { retrocesoSiFalla: true },
+  'patada salto alta': { retrocesoSiFalla: true },
+  'high-jump-kick': { retrocesoSiFalla: true },
+};
+
+const normalizarNombreAtaque = (texto) =>
+  String(texto ?? '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim();
+
+/**
+ * Conserva o completa banderas de daño propio (sacrificio, retroceso, daño al fallar)
+ * para ataques de PokeAPI y para equipos guardados antes de incorporar estos metadatos.
+ */
+export function enriquecerEfectoPropio(ataque) {
+  const clave = normalizarNombreAtaque(ataque?.slug || ataque?.nombre);
+  const respaldo = EFECTOS_PROPIOS_GEN1[clave] ?? {};
+  const retroceso = Number(ataque?.retroceso) > 0 ? Math.round(Number(ataque.retroceso)) : (respaldo.retroceso ?? 0);
+  const seDebilita = Boolean(ataque?.seDebilita || respaldo.seDebilita);
+  const retrocesoSiFalla = Boolean(ataque?.retrocesoSiFalla || respaldo.retrocesoSiFalla);
+
+  return {
+    nombre: ataque.nombre,
+    tipo: ataque.tipo,
+    poder: Number(ataque.poder),
+    ...(retroceso > 0 ? { retroceso } : {}),
+    ...(seDebilita ? { seDebilita: true } : {}),
+    ...(retrocesoSiFalla ? { retrocesoSiFalla: true } : {}),
+  };
+}

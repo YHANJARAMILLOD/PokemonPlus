@@ -13,37 +13,92 @@
         <title>PokémonPlus: Elige modo de juego</title>
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="preconnect" href="https://pokeapi.co" crossorigin>
+        <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
         <link rel="stylesheet" href="../css/base.css">
+        <link rel="stylesheet" href="../css/componentes.css">
         <link rel="stylesheet" href="../css/juego.css">
     </head>
 
     <body>
         <header class="topbar">
             <a class="logo" href="../index.html">PokémonPlus</a>
-            <nav>
+            <nav aria-label="Principal">
                 <a href="../index.html">Catálogo</a>
-                <a href="equipo.html">Jugar</a>
+                <a href="equipo.html" aria-current="page">Jugar</a>
             </nav>
         </header>
 
-        <main>
-            <h1 id="saludo">Hola, entrenador</h1>
-            <section class="modos">
-                <article class="modo" id="modo-cpu">
-                    <h2>Contra entrenador virtual</h2>
-                    <button data-dificultad="facil">Fácil</button>
-                    <button data-dificultad="normal">Normal</button>
-                    <button data-dificultad="dificil">Difícil</button>
+        <main class="pagina-lobby">
+            <section class="lobby-portada">
+                <div>
+                    <h1 id="saludo">Hola, entrenador</h1>
+                    <p>Elige cómo quieres combatir con tu equipo de 6 Pokémon.</p>
+                </div>
+                <a class="boton" href="equipo.html">Editar equipo</a>
+            </section>
+
+            <section class="panel-resumen-equipo" aria-labelledby="titulo-resumen-equipo">
+                <div class="resumen-cabeza">
+                    <h2 id="titulo-resumen-equipo">Tu equipo activo</h2>
+                    <span id="resumen-conteo" class="conteo-equipo">6 Pokémon</span>
+                </div>
+                <div id="resumen-equipo" class="resumen-equipo"></div>
+            </section>
+
+            <section class="modos" aria-label="Modos de juego">
+                <article class="modo modo-cpu" id="modo-cpu">
+                    <h2>Contra entrenador virtual (Offline)</h2>
+                    <p class="modo-descripcion">Pon a prueba tu equipo y tus ataques contra la IA en 3 dificultades.</p>
+
+                    <div class="campo-rival">
+                        <label for="tipo-rival">Estilo del rival</label>
+                        <select id="tipo-rival" name="tipo-rival"></select>
+                    </div>
+
+                    <div class="dificultades">
+                        <button type="button" class="dificultad-boton" data-dificultad="facil">
+                            <span class="dificultad-cabeza">
+                                <strong>Fácil</strong>
+                                <span class="dificultad-nivel">Nv. 45</span>
+                            </span>
+                            <span class="dificultad-desc">Ataques al azar. Ideal para probar tu equipo.</span>
+                        </button>
+                        <button type="button" class="dificultad-boton" data-dificultad="normal">
+                            <span class="dificultad-cabeza">
+                                <strong>Normal</strong>
+                                <span class="dificultad-nivel">Nv. 50</span>
+                            </span>
+                            <span class="dificultad-desc">Equilibrado: busca el mejor golpe el 70 % de veces.</span>
+                        </button>
+                        <button type="button" class="dificultad-boton" data-dificultad="dificil">
+                            <span class="dificultad-cabeza">
+                                <strong>Difícil</strong>
+                                <span class="dificultad-nivel">Nv. 55</span>
+                            </span>
+                            <span class="dificultad-desc">Calcula el mayor daño y releva si peligra.</span>
+                        </button>
+                    </div>
+
+                    <div id="estadisticas-offline" class="estadisticas-offline"></div>
                 </article>
-                <article class="modo" id="modo-online">
-                    <h2>Online</h2>
-                    <button id="buscar">Buscar partida</button>
-                    <button id="crear-sala">Crear sala</button>
-                    <input id="codigo-sala" placeholder="Código de sala" maxlength="6">
-                    <button id="unirse">Unirse</button>
-                    <p id="estado-online"></p>
-                    <ul id="jugadores-online"></ul>
+
+                <article class="modo modo-online" id="modo-online">
+                    <h2>Modo online</h2>
+                    <p id="estado-online" class="estado-online" aria-live="polite"></p>
+                    <div class="online-controles">
+                        <div class="online-acciones">
+                            <button type="button" id="buscar" class="boton boton-principal">Buscar partida</button>
+                            <button type="button" id="crear-sala" class="boton">Crear sala</button>
+                        </div>
+                        <div class="online-sala-unirse">
+                            <label for="codigo-sala" class="visualmente-oculto">Código de sala</label>
+                            <input id="codigo-sala" type="text" placeholder="Código de sala" maxlength="6" autocomplete="off">
+                            <button type="button" id="unirse" class="boton">Unirse</button>
+                        </div>
+                    </div>
+                    <ul id="jugadores-online" class="jugadores-lista"></ul>
                 </article>
             </section>
         </main>

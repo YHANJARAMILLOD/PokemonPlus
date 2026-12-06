@@ -23,17 +23,122 @@ function textoEfectividad(multiplicador) {
   return '';
 }
 
+function etiquetaEfectoPropio(ataque) {
+  if (ataque?.seDebilita) return 'Debilita al usuario';
+  if (ataque?.retroceso > 0) return `Retroceso ${ataque.retroceso} %`;
+  if (ataque?.retrocesoSiFalla) return 'Daño si no afecta';
+  return '';
+}
+
 /**
  * @param {HTMLElement} contenedor
- * @param {{ miLado?: 0|1, nombres: [string, string], alElegir: (accion) => void, aviso?: string }} opciones
+ * @param {{
+ *   miLado?: 0|1,
+ *   nombres: [string, string],
+ *   alElegir: (accion) => void,
+ *   aviso?: string | { texto:string, enlaceTexto:string, enlaceHref:string },
+ *   etiquetaModo?: string,
+ *   alRendirse?: (() => void) | null
+ * }} opciones
  */
-export function crearArena(contenedor, { miLado = 0, nombres, alElegir, aviso = '' }) {
+export function crearArena(
+  contenedor,
+  { miLado = 0, nombres, alElegir, aviso = '', etiquetaModo = '', alRendirse = null },
+) {
   const suLado = 1 - miLado;
-  const pausa = prefiereMenosMovimiento() ? 300 : 950;
+  let rapido = false;
+  let finalMostrado = false;
+  const pausaActual = () =>
+    prefiereMenosMovimiento() ? (rapido ? 200 : 300) : rapido ? 380 : 950;
 
   // ---------- Estructura ----------
   const raiz = el('div', 'batalla');
-  if (aviso) raiz.append(el('p', 'batalla-aviso', aviso));
+  if (aviso) {
+    const cajaAviso = el('p', 'batalla-aviso');
+    if (typeof aviso === 'string') {
+      cajaAviso.textContent = aviso;
+    } else {
+      cajaAviso.append(document.createTextNode(`${aviso.texto} `));
+      if (aviso.enlaceTexto && aviso.enlaceHref) {
+        const enlace = el('a', '', aviso.enlaceTexto);
+        enlace.href = aviso.enlaceHref;
+        cajaAviso.append(enlace);
+      }
+    }
+    raiz.append(cajaAviso);
+  }
+
+  const barra = el('div', 'batalla-barra');
+  const meta = el('div', 'batalla-meta');
+  if (etiquetaModo) meta.append(el('span', 'batalla-badge', etiquetaModo));
+  const indicadorTurno = el('span', 'batalla-turno', 'Turno 1');
+  meta.append(indicadorTurno);
+
+  const controlesBarra = el('div', 'batalla-controles');
+  const botonVelocidad = el('button', 'boton boton-barra', 'Velocidad: 1×');
+  botonVelocidad.type = 'button';
+  botonVelocidad.setAttribute('aria-pressed', 'false');
+  botonVelocidad.addEventListener('click', () => {
+    rapido = !rapido;
+    botonVelocidad.setAttribute('aria-pressed', String(rapido));
+    botonVelocidad.textContent = rapido ? 'Velocidad: 2×' : 'Velocidad: 1×';
+  });
+  controlesBarra.append(botonVelocidad);
+
+  let botonRendirse = null;
+  let dialogoRendirse = null;
+  if (alRendirse) {
+    botonRendirse = el('button', 'boton boton-barra', 'Rendirse');
+    botonRendirse.type = 'button';
+    dialogoRendirse = el('dialog', 'dialogo-rendirse');
+    dialogoRendirse.setAttribute('closedby', 'any');
+    dialogoRendirse.setAttribute('aria-labelledby', 'titulo-rendirse');
+
+    const cajaDialogo = el('div', 'dialogo-rendirse-caja');
+    const tituloDialogo = el('h1', '', '¿Rendirse en esta batalla?');
+    tituloDialogo.id = 'titulo-rendirse';
+    const textoDialogo = el('p', '', 'Esta partida contará como derrota y reiniciará tu racha offline.');
+    const accionesDialogo = el('div', 'dialogo-rendirse-acciones');
+
+    const seguir = el('button', 'boton', 'Seguir peleando');
+    seguir.type = 'button';
+    seguir.autofocus = true;
+    seguir.addEventListener('click', () => dialogoRendirse.close());
+
+    const confirmar = el('button', 'boton boton-principal', 'Sí, rendirme');
+    confirmar.type = 'button';
+    confirmar.addEventListener('click', () => {
+      dialogoRendirse.close();
+      alRendirse();
+    });
+
+    accionesDialogo.append(seguir, confirmar);
+    cajaDialogo.append(tituloDialogo, textoDialogo, accionesDialogo);
+    dialogoRendirse.append(cajaDialogo);
+
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const fuera = (e) => {
+        const r = dialogoRendirse.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let presionoFuera = false;
+      dialogoRendirse.addEventListener('pointerdown', (e) => {
+        presionoFuera = fuera(e);
+      });
+      dialogoRendirse.addEventListener('pointerup', (e) => {
+        if (presionoFuera && fuera(e)) dialogoRendirse.close();
+      });
+    }
+
+    botonRendirse.addEventListener('click', () => {
+      if (!finalMostrado && !dialogoRendirse.open) dialogoRendirse.showModal();
+    });
+    controlesBarra.append(botonRendirse);
+  }
+
+  barra.append(meta, controlesBarra);
+  raiz.append(barra);
+  if (dialogoRendirse) raiz.append(dialogoRendirse);
 
   const campo = el('section', 'arena');
   campo.setAttribute('aria-label', 'Campo de batalla');
@@ -149,10 +254,13 @@ export function crearArena(contenedor, { miLado = 0, nombres, alElegir, aviso = 
         boton.type = 'button';
         boton.disabled = bloqueado;
         const efecto = textoEfectividad(efectividad(ataque.tipo, rival.tipos));
+        const extraPropio = etiquetaEfectoPropio(ataque);
+        const detalleTexto = `${nombreTipo(ataque.tipo)}, poder ${ataque.poder}${extraPropio ? ` · ${extraPropio}` : ''}`;
         boton.append(
           el('span', 'ataque-nombre', ataque.nombre),
-          el('span', 'ataque-detalle', `${nombreTipo(ataque.tipo)}, poder ${ataque.poder}`),
+          el('span', 'ataque-detalle', detalleTexto),
         );
+        if (indice < 4) boton.title = `Atajo: tecla ${indice + 1}`;
         if (efecto) boton.append(el('span', 'ataque-efecto', efecto));
         boton.addEventListener('click', () => alElegir({ tipo: 'atacar', indice }));
         return boton;
@@ -171,13 +279,14 @@ export function crearArena(contenedor, { miLado = 0, nombres, alElegir, aviso = 
         imagen.alt = '';
         imagen.width = 56;
         imagen.height = 56;
-        const barra = el('span', 'mini-vida');
+        const barraVida = el('span', 'mini-vida');
         const relleno = el('span');
         relleno.style.width = `${(pokemon.hpActual / pokemon.stats.hp) * 100}%`;
-        barra.append(relleno);
+        barraVida.append(relleno);
         const estadoTexto = pokemon.hpActual <= 0 ? 'debilitado' : enCombate ? 'en combate' : `${pokemon.hpActual} PS`;
         boton.setAttribute('aria-label', `${nombreBonito(pokemon.nombre)}, ${estadoTexto}`);
-        boton.append(imagen, el('span', 'cambio-nombre', nombreBonito(pokemon.nombre)), barra);
+        boton.title = `${nombreBonito(pokemon.nombre)} (${pokemon.hpActual}/${pokemon.stats.hp} PS) · ${pokemon.ataques.map((a) => a.nombre).join(', ')}`;
+        boton.append(imagen, el('span', 'cambio-nombre', nombreBonito(pokemon.nombre)), barraVida);
         boton.addEventListener('click', () => alElegir({ tipo: 'cambiar', indice }));
         return boton;
       }),
@@ -188,6 +297,7 @@ export function crearArena(contenedor, { miLado = 0, nombres, alElegir, aviso = 
 
   function pintar(estado) {
     ultimoEstado = estado;
+    indicadorTurno.textContent = `Turno ${estado.turno}`;
     pintarLado(miLado, estado);
     pintarLado(suLado, estado);
     pintarControles(estado);
@@ -238,17 +348,30 @@ export function crearArena(contenedor, { miLado = 0, nombres, alElegir, aviso = 
         case 'ataque': {
           const otro = 1 - lado;
           animar(lados[lado].sprite, 'golpea');
-          await esperar(pausa / 3);
+          await esperar(pausaActual() / 3);
           const defensor = vista.equipos[otro][evento.objetivo];
           defensor.hpActual = evento.hpRestante;
           if (evento.danio > 0) animar(lados[otro].sprite, 'recibe');
           pintarVida(otro, defensor);
-          let texto = `${nombreDe(lado, evento.indice)}${quien(lado)} usó ${evento.ataque.nombre}.`;
+          const danioTexto = evento.danio > 0 ? ` (-${evento.danio} PS)` : '';
+          let texto = `${nombreDe(lado, evento.indice)}${quien(lado)} usó ${evento.ataque.nombre}${danioTexto}.`;
           if (evento.multiplicador === 0) texto += ` No afecta a ${nombreBonito(defensor.nombre)}…`;
           else if (evento.multiplicador >= 2) texto += ' ¡Es súper eficaz!';
           else if (evento.multiplicador < 1) texto += ' No es muy eficaz…';
           if (evento.critico) texto += ' ¡Golpe crítico!';
           escribir(texto);
+          break;
+        }
+        case 'autodanio': {
+          const propio = vista.equipos[lado][evento.indice];
+          propio.hpActual = evento.hpRestante;
+          animar(lados[lado].sprite, 'recibe');
+          pintarVida(lado, propio);
+          escribir(
+            evento.sacrificio
+              ? `${nombreDe(lado, evento.indice)}${quien(lado)} se debilitó al usar ${evento.ataque.nombre} (-${evento.danio} PS).`
+              : `${nombreDe(lado, evento.indice)}${quien(lado)} recibió daño de retroceso (-${evento.danio} PS).`,
+          );
           break;
         }
         case 'debilitado':
@@ -270,16 +393,32 @@ export function crearArena(contenedor, { miLado = 0, nombres, alElegir, aviso = 
           escribir(evento.ganador === miLado ? '¡Ganaste la batalla!' : 'Perdiste la batalla.', 'registro-fuerte');
           break;
       }
-      await esperar(pausa);
+      await esperar(pausaActual());
     }
     pintar(nuevo);
   }
 
+  const alPresionarTecla = (evento) => {
+    if (finalMostrado || bloqueado || dialogoRendirse?.open) return;
+    if (evento.metaKey || evento.ctrlKey || evento.altKey) return;
+    if (/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName ?? '')) return;
+    if (!['1', '2', '3', '4'].includes(evento.key)) return;
+    const indice = Number(evento.key) - 1;
+    const mio = ultimoEstado ? activo(ultimoEstado, miLado) : null;
+    if (mio && indice < mio.ataques.length) alElegir({ tipo: 'atacar', indice });
+  };
+  document.addEventListener('keydown', alPresionarTecla);
+
   // ---------- Final ----------
   /**
-   * @param {{ titulo:string, texto:string, acciones: {texto:string, href?:string, alHacer?:() => void}[] }} final
+   * @param {{ titulo:string, texto:string, resumen?:string[], acciones: {texto:string, href?:string, alHacer?:() => void}[] }} final
    */
-  function mostrarFinal({ titulo, texto, acciones = [] }) {
+  function mostrarFinal({ titulo, texto, resumen = [], acciones = [] }) {
+    finalMostrado = true;
+    document.removeEventListener('keydown', alPresionarTecla);
+    if (botonRendirse) botonRendirse.disabled = true;
+    if (dialogoRendirse?.open) dialogoRendirse.close();
+
     const capa = el('div', 'final');
     const caja = el('div', 'final-caja');
     const encabezado = el('h2', 'final-titulo', titulo);
@@ -295,7 +434,13 @@ export function crearArena(contenedor, { miLado = 0, nombres, alElegir, aviso = 
       if (i === 0) nodo.classList.add('boton-principal');
       botones.append(nodo);
     });
-    caja.append(encabezado, el('p', '', texto), botones);
+    caja.append(encabezado, el('p', '', texto));
+    if (resumen.length) {
+      const listaResumen = el('ul', 'final-resumen');
+      for (const dato of resumen) listaResumen.append(el('li', 'chip', dato));
+      caja.append(listaResumen);
+    }
+    caja.append(botones);
     capa.append(caja);
     campo.append(capa);
     panel.hidden = true;

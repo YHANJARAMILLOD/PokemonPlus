@@ -1,8 +1,30 @@
 /* juego.css — equipo y lobby (Samu), arena de batalla (Yhank). */
 
 /* ---------- Lobby y compartidos ---------- */
-.modos { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-.modo { background: var(--panel); border-radius: var(--radio); padding: 1rem; }
+.modos {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.modo {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  background: var(--panel);
+  border-radius: 24px;
+  border: 2px solid var(--linea);
+  padding: 1.25rem;
+}
+
+.modo h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 900;
+  font-stretch: 115%;
+}
+
 .arena { display: grid; grid-template-rows: 1fr 1fr; min-height: 320px; }
 .registro { color: var(--suave); }
 
@@ -532,6 +554,14 @@ dialog.equipo-dialogo::backdrop {
   font-weight: 600;
 }
 
+.ataque-riesgo {
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: #fde2e1;
+  color: #8c1d18;
+  font-weight: 800;
+}
+
 .modal-pie {
   display: flex;
   flex-wrap: wrap;
@@ -554,4 +584,371 @@ dialog.equipo-dialogo::backdrop {
   .equipo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lista-ataques { grid-template-columns: 1fr; }
   .equipo-dialogo { width: 100%; max-height: 100dvh; border-radius: 22px 22px 0 0; margin-bottom: 0; }
+}
+
+/* ---------- Página Lobby ---------- */
+.pagina-lobby {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.lobby-portada {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  padding-top: 0.5rem;
+}
+
+.lobby-portada h1 {
+  margin: 0 0 0.25rem;
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  font-weight: 900;
+  font-stretch: 125%;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.lobby-portada p {
+  margin: 0;
+  color: var(--tinta-suave);
+  font-size: 1.0625rem;
+}
+
+.panel-resumen-equipo {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1.25rem;
+  border-radius: 24px;
+  background: var(--blanco);
+  border: 2px solid var(--linea);
+}
+
+.resumen-cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.resumen-cabeza h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 900;
+}
+
+.resumen-equipo {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.resumen-card {
+  display: grid;
+  gap: 0.45rem;
+  align-content: start;
+  padding: 0.7rem;
+  border-radius: 18px;
+  background: var(--c, var(--papel));
+  color: var(--t, var(--tinta));
+  border: 2px solid rgb(22 27 38 / 0.14);
+}
+
+.resumen-card-cabeza {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.resumen-card-cabeza img {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  image-rendering: pixelated;
+}
+
+.resumen-card-nombre {
+  font-weight: 900;
+  font-size: 0.9rem;
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.resumen-card-num {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  opacity: 0.78;
+}
+
+.resumen-ataques {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.2rem;
+}
+
+.resumen-ataques li {
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.72);
+  color: var(--tinta);
+  font-size: 0.72rem;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.modo-descripcion {
+  margin: 0;
+  color: var(--tinta-suave);
+}
+
+.campo-rival {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.campo-rival label {
+  font-weight: 800;
+  font-size: 0.9375rem;
+}
+
+.campo-rival select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.85rem;
+  border: 2px solid var(--tinta);
+  border-radius: 14px;
+  background: var(--blanco);
+  color: var(--tinta);
+  font: inherit;
+  font-size: max(1rem, 1em);
+}
+
+.dificultades {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.dificultad-boton {
+  display: grid;
+  gap: 0.35rem;
+  align-content: start;
+  padding: 0.85rem 0.9rem;
+  border: 2px solid var(--linea);
+  border-radius: 18px;
+  background: var(--papel);
+  color: var(--tinta);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, transform 0.15s, background-color 0.15s;
+}
+
+.dificultad-boton:hover {
+  border-color: var(--tinta);
+  background: var(--blanco);
+  transform: translateY(-2px);
+}
+
+.dificultad-cabeza {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.dificultad-cabeza strong {
+  font-size: 1.05rem;
+  font-weight: 900;
+}
+
+.dificultad-nivel {
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: var(--tinta);
+  color: var(--blanco);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.dificultad-desc {
+  color: var(--tinta-suave);
+  font-size: 0.8125rem;
+  line-height: 1.3;
+}
+
+.estadisticas-offline {
+  display: grid;
+  gap: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--linea);
+}
+
+.estadisticas-offline > p {
+  margin: 0;
+  color: var(--tinta-suave);
+  font-size: 0.9375rem;
+}
+
+.metricas-offline {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.metrica {
+  padding: 0.55rem 0.75rem;
+  border-radius: 14px;
+  background: var(--papel);
+  display: grid;
+  gap: 0.1rem;
+}
+
+.metrica-valor {
+  font-size: 1.25rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.metrica-etiqueta {
+  color: var(--tinta-suave);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.historial-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.historial-item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.7rem;
+  border-radius: 12px;
+  background: var(--papel);
+  font-size: 0.8125rem;
+}
+
+.historial-badge {
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.historial-badge.victoria { background: #d6f5df; color: #135c2a; }
+.historial-badge.derrota { background: #fde2e1; color: #8c1d18; }
+
+.online-controles {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.online-acciones,
+.online-sala-unirse {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.online-sala-unirse input {
+  flex: 1 1 140px;
+  min-height: 44px;
+  padding: 0.5rem 0.85rem;
+  border: 2px solid var(--linea);
+  border-radius: 14px;
+  background: var(--blanco);
+  color: var(--tinta);
+  font: inherit;
+  font-size: max(1rem, 1em);
+  text-transform: uppercase;
+}
+
+.online-sala-unirse input:disabled {
+  background: var(--papel);
+  opacity: 0.6;
+}
+
+.estado-online {
+  margin: 0;
+  color: var(--tinta-suave);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.jugadores-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.jugador-online {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: 12px;
+  background: var(--papel);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.jugador-online-vacio {
+  color: var(--tinta-suave);
+  font-size: 0.875rem;
+}
+
+.jugador-estado {
+  padding: 0.12rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  background: #d6f5df;
+  color: #135c2a;
+}
+
+.jugador-estado.buscando {
+  background: #fff2c6;
+  color: #725100;
+}
+
+.jugador-estado.en_partida {
+  background: #dce8ff;
+  color: #1d438a;
+}
+
+@media (max-width: 960px) {
+  .resumen-equipo { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 900px) {
+  .modos { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+  .dificultades { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 540px) {
+  .resumen-equipo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

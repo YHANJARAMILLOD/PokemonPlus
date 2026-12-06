@@ -86,13 +86,32 @@ function conTipos(pokemon, tipoRespaldo) {
   };
 }
 
+function extraerDatosAtaque({ nombre, tipo, poder, retroceso, seDebilita, retrocesoSiFalla }) {
+  return {
+    nombre,
+    tipo,
+    poder: Number(poder),
+    ...(Number(retroceso) > 0 ? { retroceso: Math.round(Number(retroceso)) } : {}),
+    ...(seDebilita ? { seDebilita: true } : {}),
+    ...(retrocesoSiFalla ? { retrocesoSiFalla: true } : {}),
+  };
+}
+
+function etiquetaRiesgoAtaque(ataque) {
+  if (ataque?.seDebilita) return 'Debilita al usuario';
+  if (ataque?.retroceso > 0) return `Retroceso ${ataque.retroceso} %`;
+  if (ataque?.retrocesoSiFalla) return 'Daño si falla';
+  return '';
+}
+
 function sugerirAtaques(disponibles, tiposPokemon = []) {
+  const ordenados = [...disponibles].sort((a, b) => Number(Boolean(a.seDebilita)) - Number(Boolean(b.seDebilita)));
   const elegidos = [];
   const usados = new Set();
 
   // Primero el mejor ataque de cada tipo propio o distinto para dar variedad
   for (const tipo of tiposPokemon) {
-    const mejor = disponibles.find((a) => a.tipo === tipo && !usados.has(a.nombre));
+    const mejor = ordenados.find((a) => a.tipo === tipo && !usados.has(a.nombre));
     if (mejor) {
       elegidos.push(mejor);
       usados.add(mejor.nombre);
@@ -100,7 +119,7 @@ function sugerirAtaques(disponibles, tiposPokemon = []) {
     if (elegidos.length >= MAX_ATAQUES) break;
   }
 
-  for (const ataque of disponibles) {
+  for (const ataque of ordenados) {
     if (elegidos.length >= MAX_ATAQUES) break;
     if (usados.has(ataque.nombre)) continue;
     if (elegidos.length < 2 || !elegidos.some((e) => e.tipo === ataque.tipo)) {
@@ -109,14 +128,14 @@ function sugerirAtaques(disponibles, tiposPokemon = []) {
     }
   }
 
-  for (const ataque of disponibles) {
+  for (const ataque of ordenados) {
     if (elegidos.length >= MAX_ATAQUES) break;
     if (usados.has(ataque.nombre)) continue;
     elegidos.push(ataque);
     usados.add(ataque.nombre);
   }
 
-  return elegidos.map(({ nombre, tipo, poder }) => ({ nombre, tipo, poder }));
+  return elegidos.map(extraerDatosAtaque);
 }
 
 function anunciarEquipo(texto, esAlerta = false) {
@@ -475,6 +494,9 @@ function construirColumnaAtaques(pokemon, ataquesDisponibles, miembroExistente, 
     check.dataset.ataqueNombre = ataque.nombre;
     check.dataset.ataqueTipo = ataque.tipo;
     check.dataset.ataquePoder = String(ataque.poder);
+    if (ataque.retroceso > 0) check.dataset.ataqueRetroceso = String(ataque.retroceso);
+    if (ataque.seDebilita) check.dataset.ataqueSeDebilita = 'true';
+    if (ataque.retrocesoSiFalla) check.dataset.ataqueRetrocesoSiFalla = 'true';
 
     const detalle = el('span', 'opcion-ataque-info');
     detalle.append(el('span', 'opcion-ataque-nombre', ataque.nombre));
@@ -485,6 +507,8 @@ function construirColumnaAtaques(pokemon, ataquesDisponibles, miembroExistente, 
       el('span', '', `Poder ${ataque.poder}`),
       el('span', '', ETIQUETA_CATEGORIA[ataque.categoria] ?? 'Físico'),
     );
+    const riesgo = etiquetaRiesgoAtaque(ataque);
+    if (riesgo) meta.append(el('span', 'ataque-riesgo', riesgo));
     detalle.append(meta);
 
     opcion.append(check, detalle);
@@ -558,11 +582,16 @@ function construirColumnaAtaques(pokemon, ataquesDisponibles, miembroExistente, 
     const elegidos = checkboxes
       .filter((c) => c.checked)
       .slice(0, MAX_ATAQUES)
-      .map((c) => ({
-        nombre: c.dataset.ataqueNombre,
-        tipo: c.dataset.ataqueTipo,
-        poder: Number(c.dataset.ataquePoder),
-      }));
+      .map((c) =>
+        extraerDatosAtaque({
+          nombre: c.dataset.ataqueNombre,
+          tipo: c.dataset.ataqueTipo,
+          poder: Number(c.dataset.ataquePoder),
+          retroceso: Number(c.dataset.ataqueRetroceso ?? 0),
+          seDebilita: c.dataset.ataqueSeDebilita === 'true',
+          retrocesoSiFalla: c.dataset.ataqueRetrocesoSiFalla === 'true',
+        }),
+      );
 
     if (elegidos.length < 1) {
       modalError.textContent = 'Debes seleccionar al menos 1 ataque antes de guardar.';

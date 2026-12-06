@@ -23,7 +23,7 @@
 import { obtenerPokemon } from '../api/pokeapi.js';
 import { gifFrente, gifEspalda } from '../api/sprites.js';
 import { calcularDanio } from './danio.js';
-import { ataquesPara } from './ataques.js';
+import { ataquesPara, enriquecerEfectoPropio } from './ataques.js';
 
 // Stats a un nivel dado (fórmula de los juegos, sin IV ni EV)
 const statAlNivel = (base, nivel) => Math.floor((2 * base * nivel) / 100) + 5;
@@ -42,7 +42,7 @@ export async function prepararPokemon(id, nivel = 50, ataquesPersonalizados = nu
     ? ataquesPersonalizados
         .filter((a) => a && typeof a.nombre === 'string' && typeof a.tipo === 'string' && Number(a.poder) > 0)
         .slice(0, 4)
-        .map((a) => ({ nombre: a.nombre, tipo: a.tipo, poder: Number(a.poder) }))
+        .map(enriquecerEfectoPropio)
     : [];
 
   return {
@@ -141,14 +141,62 @@ export function resolverTurno(estado, accionA, accionB, aleatorio = Math.random)
 
     if (defensor.hpActual === 0) {
       registrar({ tipo: 'debilitado', lado: otro, indice: e.activos[otro] });
-      const siguiente = vivos(e, otro)[0];
-      if (siguiente === undefined) {
+    }
+
+    let danioPropio = 0;
+    if (ataque.seDebilita) {
+      danioPropio = atacante.hpActual;
+    } else if (ataque.retroceso > 0 && danio > 0) {
+      danioPropio = Math.max(1, Math.round((danio * ataque.retroceso) / 100));
+    } else if (ataque.retrocesoSiFalla && multiplicador === 0) {
+      danioPropio = Math.max(1, Math.floor(atacante.stats.hp / 2));
+    }
+
+    if (danioPropio > 0) {
+      atacante.hpActual = Math.max(0, atacante.hpActual - danioPropio);
+      registrar({
+        tipo: 'autodanio',
+        lado,
+        indice: e.activos[lado],
+        ataque,
+        danio: danioPropio,
+        hpRestante: atacante.hpActual,
+        sacrificio: Boolean(ataque.seDebilita),
+      });
+      if (atacante.hpActual === 0) {
+        registrar({ tipo: 'debilitado', lado, indice: e.activos[lado] });
+      }
+    }
+
+    const defCayo = defensor.hpActual === 0;
+    const atqCayo = atacante.hpActual === 0;
+    if (defCayo || atqCayo) {
+      const sigOtro = defCayo ? vivos(e, otro)[0] : e.activos[otro];
+      const sigLado = atqCayo ? vivos(e, lado)[0] : e.activos[lado];
+
+      if (defCayo && sigOtro === undefined && atqCayo && sigLado === undefined) {
+        e.ganador = ataque.seDebilita ? otro : lado;
+        registrar({ tipo: 'fin', ganador: e.ganador });
+        break;
+      }
+      if (defCayo && sigOtro === undefined) {
         e.ganador = lado;
         registrar({ tipo: 'fin', ganador: lado });
         break;
       }
-      e.activos[otro] = siguiente;
-      registrar({ tipo: 'entra', lado: otro, indice: siguiente });
+      if (atqCayo && sigLado === undefined) {
+        e.ganador = otro;
+        registrar({ tipo: 'fin', ganador: otro });
+        break;
+      }
+      if (defCayo) {
+        e.activos[otro] = sigOtro;
+        registrar({ tipo: 'entra', lado: otro, indice: sigOtro });
+      }
+      if (atqCayo) {
+        e.activos[lado] = sigLado;
+        registrar({ tipo: 'entra', lado, indice: sigLado });
+      }
     }
   }
 
