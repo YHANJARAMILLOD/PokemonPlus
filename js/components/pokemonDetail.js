@@ -65,6 +65,8 @@ export function crearFicha(pokemon, especie) {
   imagen.alt = `Ilustración de ${nombre}`;
   imagen.width = 475;
   imagen.height = 475;
+  imagen.decoding = 'async';
+  imagen.fetchPriority = 'high';
 
   const acciones = el('div', 'ficha-acciones');
   const estado = el('p', 'ficha-estado');

@@ -14,10 +14,11 @@ export const ANIO_POR_GENERACION = { 'generation-i': 1996 };
 const cache = new Map();
 
 /** GET genérico con manejo de errores y caché (guarda la promesa para no repetir peticiones). */
-export async function obtenerJSON(url) {
+export async function obtenerJSON(url, opciones = {}) {
   if (!cache.has(url)) {
+    const fetchOpciones = opciones.priority ? { priority: opciones.priority } : undefined;
     const promesa = (async () => {
-      const respuesta = await fetch(url);
+      const respuesta = await fetch(url, fetchOpciones);
       if (!respuesta.ok) throw new Error(`PokeAPI respondió ${respuesta.status} en ${url}`);
       return respuesta.json();
     })();
@@ -38,18 +39,18 @@ const aResumen = ({ name, url }) => ({ id: idDesdeUrl(url), nombre: name });
  * @param {number} porPagina
  * @returns {Promise<{ resultados: {id:number, nombre:string}[], pagina:number, totalPaginas:number }>}
  */
-export async function obtenerPaginaGen1(pagina = 1, porPagina = POR_PAGINA) {
+export async function obtenerPaginaGen1(pagina = 1, porPagina = POR_PAGINA, opciones) {
   const totalPaginas = Math.ceil(TOTAL_GEN1 / porPagina);
   const actual = Math.min(Math.max(1, pagina), totalPaginas);
   const offset = (actual - 1) * porPagina;
   const limit = Math.min(porPagina, TOTAL_GEN1 - offset);
-  const datos = await obtenerJSON(`${API}/pokemon?limit=${limit}&offset=${offset}`);
+  const datos = await obtenerJSON(`${API}/pokemon?limit=${limit}&offset=${offset}`, opciones);
   return { resultados: datos.results.map(aResumen), pagina: actual, totalPaginas };
 }
 
 /** Los 151 (id y nombre) de una vez; lo usa el buscador. */
-export async function obtenerListaGen1() {
-  const datos = await obtenerJSON(`${API}/pokemon?limit=${TOTAL_GEN1}&offset=0`);
+export async function obtenerListaGen1(opciones) {
+  const datos = await obtenerJSON(`${API}/pokemon?limit=${TOTAL_GEN1}&offset=0`, opciones);
   return datos.results.map(aResumen);
 }
 
@@ -58,8 +59,8 @@ export async function obtenerListaGen1() {
  * @param {string} tipo  nombre en la API, p. ej. "fire"
  * @returns {Promise<{id:number, nombre:string, slot:number}[]>}  slot 1 = tipo principal
  */
-export async function obtenerPorTipo(tipo) {
-  const datos = await obtenerJSON(`${API}/type/${tipo}`);
+export async function obtenerPorTipo(tipo, opciones) {
+  const datos = await obtenerJSON(`${API}/type/${tipo}`, opciones);
   return datos.pokemon
     .map(({ pokemon, slot }) => ({ ...aResumen(pokemon), slot }))
     .filter((p) => p.id <= TOTAL_GEN1)
@@ -71,8 +72,8 @@ export async function obtenerPorTipo(tipo) {
  *  - porTipo: { fire: [...], water: [...] }
  *  - tiposDe: Map id → ['grass', 'poison'] (principal primero)
  */
-export async function obtenerTiposDeTodos(tipos) {
-  const listas = await Promise.all(tipos.map((tipo) => obtenerPorTipo(tipo)));
+export async function obtenerTiposDeTodos(tipos, opciones) {
+  const listas = await Promise.all(tipos.map((tipo) => obtenerPorTipo(tipo, opciones)));
   const porTipo = {};
   const tiposDe = new Map();
 

@@ -19,9 +19,12 @@ function paginasVisibles(actual, total) {
 
 /**
  * @param {HTMLElement} contenedor  un <nav>
- * @param {{ paginaActual:number, totalPaginas:number, alCambiar:(pagina:number) => void, etiqueta?:string }} opciones
+ * @param {{ paginaActual:number, totalPaginas:number, alCambiar:(pagina:number) => void, etiqueta?:string, alPrevisualizar?:(pagina:number) => void }} opciones
  */
-export function renderPaginacion(contenedor, { paginaActual, totalPaginas, alCambiar, etiqueta = 'Páginas' }) {
+export function renderPaginacion(
+  contenedor,
+  { paginaActual, totalPaginas, alCambiar, etiqueta = 'Páginas', alPrevisualizar },
+) {
   contenedor.replaceChildren();
   contenedor.classList.add('paginacion');
   contenedor.setAttribute('aria-label', etiqueta);
@@ -34,6 +37,11 @@ export function renderPaginacion(contenedor, { paginaActual, totalPaginas, alCam
     b.setAttribute('aria-label', etiquetaAria ?? `Página ${pagina}`);
     if (actual) b.setAttribute('aria-current', 'page');
     b.disabled = pagina < 1 || pagina > totalPaginas;
+    if (alPrevisualizar && !b.disabled && !actual) {
+      const disparar = () => alPrevisualizar(pagina);
+      b.addEventListener('pointerenter', disparar, { once: true });
+      b.addEventListener('focusin', disparar, { once: true });
+    }
     b.addEventListener('click', () => {
       if (!actual) alCambiar(pagina);
     });

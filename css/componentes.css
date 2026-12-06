@@ -16,6 +16,7 @@
   text-decoration: none;
   box-shadow: inset 0 0 0 2px rgb(22 27 38 / 0.12);
   container-type: inline-size;
+  transition: background-color 0.2s ease-out, color 0.2s ease-out;
 }
 
 /* El número gigante de la Pokédex, en contorno, detrás de la ilustración */
@@ -42,7 +43,17 @@
   object-fit: contain;
   margin: 0.25rem 0 0.35rem;
   filter: drop-shadow(0 6px 8px rgb(22 27 38 / 0.25));
-  transition: transform 0.2s ease-out;
+  transition: transform 0.2s ease-out, opacity 0.2s ease-out;
+}
+
+.card-imagen.cargando { opacity: 0; }
+
+.card-esqueleto {
+  border-radius: 22px;
+  aspect-ratio: 3 / 4;
+  background: var(--linea);
+  opacity: 0.45;
+  pointer-events: none;
 }
 
 .card:hover .card-imagen,
@@ -191,6 +202,11 @@
 
 /* ---------- Filas del catálogo ---------- */
 .fila { margin-block: 2.75rem; }
+
+.fila:not(.fila-todos) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 24rem;
+}
 
 .fila-cabeza {
   display: flex;

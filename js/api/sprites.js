@@ -19,3 +19,22 @@ export const gifEspalda = (id) => `${BASE}/other/showdown/back/${id}.gif`;
 
 /** Sprite pequeño clásico, para las casillas del equipo. */
 export const mini = (id) => `${BASE}/${id}.png`;
+
+const precargadas = new Set();
+
+/** Precarga artworks en segundo plano a baja prioridad para acelerar la paginación. */
+export function precargarArtworks(ids) {
+  const conexion = navigator.connection;
+  if (conexion?.saveData || conexion?.effectiveType === '2g' || conexion?.effectiveType === 'slow-2g') {
+    return;
+  }
+
+  for (const id of ids) {
+    if (!id || precargadas.has(id)) continue;
+    precargadas.add(id);
+    const img = new Image();
+    img.decoding = 'async';
+    img.fetchPriority = 'low';
+    img.src = artwork(id);
+  }
+}

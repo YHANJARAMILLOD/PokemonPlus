@@ -38,6 +38,7 @@ export function renderFiltroTipos(contenedor, alElegir, opciones = {}) {
     const boton = document.createElement('button');
     boton.type = 'button';
     boton.className = tipo ? `chip chip-boton tipo-${tipo}` : 'chip chip-boton chip-todos';
+    boton.dataset.tipo = tipo ?? '';
     boton.textContent = texto;
     if (tipo && conteos[tipo] !== undefined) {
       const cantidad = document.createElement('span');
@@ -55,4 +56,22 @@ export function renderFiltroTipos(contenedor, alElegir, opciones = {}) {
     ...tipos.filter((t) => conteos[t] !== 0).map((t) => crearBoton(t, nombreTipo(t))),
   );
   return botones;
+}
+
+/** Actualiza el conteo de un botón de tipo ya renderizado en la barra. */
+export function actualizarConteoTipo(contenedor, tipo, cantidad) {
+  const boton = contenedor.querySelector(`button[data-tipo="${tipo}"]`);
+  if (!boton) return;
+  if (cantidad === 0) {
+    boton.hidden = true;
+    return;
+  }
+  boton.hidden = false;
+  let badge = boton.querySelector('.chip-cantidad');
+  if (!badge) {
+    badge = document.createElement('span');
+    badge.className = 'chip-cantidad';
+    boton.append(badge);
+  }
+  badge.textContent = String(cantidad);
 }
